@@ -44,16 +44,16 @@ export default function NewYearBanner() {
   return (
     <div className={css.banner} role="note">
       <p className={css.text}>
-        🎄 З наступаючими святами!
+        <span>🎄 З наступаючими святами!</span>
+
         {daysLeft !== null && (
-          <>
-            {" "}
-            До Нового року:{" "}
+          <span>
+            ✨ До Нового року:{" "}
             <strong>
               {daysLeft} {word}
             </strong>{" "}
             ✨
-          </>
+          </span>
         )}
       </p>
     </div>
