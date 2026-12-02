@@ -48,7 +48,7 @@ export default function NewYearBanner() {
 
         {daysLeft !== null && (
           <span>
-            ✨ До Нового року:{" "}
+            ✨ До Нового року залишилося:{" "}
             <strong>
               {daysLeft} {word}
             </strong>{" "}
