@@ -303,3 +303,19 @@ a.button:active {
     margin-bottom: 24px;
   }
 }
+
+[data-theme="newyear"] .section-divider {
+  height: 6px;
+
+  border: 0;
+  border-radius: 3px;
+
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #d6202b 0,
+    #d6202b 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  );
+}

@@ -1,0 +1,86 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  pointer-events: none;
+}
+
+.ornament {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+
+  width: 24px;
+  height: calc(var(--length) + 24px);
+
+  margin-left: -12px;
+
+  transform-origin: top center;
+
+  animation: swing 3s ease-in-out var(--delay) infinite alternate;
+}
+
+/* Нитка */
+.ornament::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  left: 50%;
+
+  width: 1px;
+
+  background-color: rgba(255, 215, 106, 0.9);
+}
+
+/* Кулька з відблиском */
+.ornament::after {
+  content: "";
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+
+  background-color: var(--color);
+  background-image: radial-gradient(
+    circle at 30% 30%,
+    #ffffff 0,
+    rgba(255, 255, 255, 0) 30%
+  );
+
+  box-shadow: 0 0 12px var(--color);
+}
+
+/* На мобільному лише кожна друга */
+.ornament:nth-child(even) {
+  display: none;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-6deg);
+  }
+
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@media (min-width: 768px) {
+  .ornament:nth-child(even) {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament {
+    animation: none;
+  }
+}

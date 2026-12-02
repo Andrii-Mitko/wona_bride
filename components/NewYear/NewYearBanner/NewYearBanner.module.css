@@ -1,0 +1,43 @@
+.banner {
+  padding: 10px 16px;
+
+  background-color: #b3121b;
+  background-image: linear-gradient(90deg, #b3121b, #0f7a3d, #b3121b);
+  background-size: 200% 100%;
+
+  animation: bannerFlow 8s linear infinite;
+}
+
+.text {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Золоте число днів */
+.text strong {
+  color: #ffd76a;
+}
+
+@keyframes bannerFlow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .text {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+}

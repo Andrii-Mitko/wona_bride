@@ -1,0 +1,72 @@
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+
+  overflow: hidden;
+
+  /* Кліки проходять крізь сніг */
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+
+  width: var(--size);
+  height: var(--size);
+
+  border-radius: 50%;
+
+  background-color: #ffffff;
+
+  /* Легка тінь, щоб сніг було видно на білих секціях */
+  box-shadow: 0 0 4px rgba(107, 6, 9, 0.35);
+
+  opacity: 0.85;
+
+  will-change: transform;
+
+  animation: fall var(--duration) linear var(--delay) infinite;
+}
+
+/* На мобільних лише половина сніжинок */
+.flake:nth-child(n + 26) {
+  display: none;
+}
+
+.crystal {
+  width: auto;
+  height: auto;
+
+  border-radius: 0;
+
+  background-color: transparent;
+
+  box-shadow: none;
+
+  color: #ffffff;
+  font-size: calc(var(--size) * 3);
+  line-height: 1;
+
+  text-shadow: 0 0 4px rgba(107, 6, 9, 0.6);
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(360deg);
+  }
+}
+
+@media (min-width: 768px) {
+  .flake:nth-child(n + 26) {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}

@@ -193,14 +193,24 @@ export default function Header() {
 
         <SearchBar />
 
-        <Link href="/wishlist" className={css.cart} onClick={closeMenu}>
+        <Link
+          href="/wishlist"
+          className={css.cart}
+          onClick={closeMenu}
+          aria-label="Список бажань"
+        >
           ❤️
           {wishlistCount > 0 && (
             <span className={css.cartCount}>{wishlistCount}</span>
           )}
         </Link>
 
-        <Link href="/cart" className={css.cart} onClick={closeMenu}>
+        <Link
+          href="/cart"
+          className={css.cart}
+          onClick={closeMenu}
+          aria-label="Кошик"
+        >
           🛒
           {cartCount > 0 && <span className={css.cartCount}>{cartCount}</span>}
         </Link>

@@ -3,9 +3,10 @@ import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import "./globals.css";
 import { Raleway, Cormorant_Garamond, Manrope } from "next/font/google";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
+import { isNewYear } from "@/lib/utils/season";
+import "./globals.css";
 
 const raleway = Raleway({
   subsets: ["latin", "cyrillic"],
@@ -190,6 +191,7 @@ export default function RootLayout({
   return (
     <html
       lang="uk"
+      data-theme={isNewYear ? "newyear" : undefined}
       className={`${raleway.variable} ${cormorant.variable} ${manrope.variable}`}
     >
       <body

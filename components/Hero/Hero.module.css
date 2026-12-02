@@ -201,3 +201,34 @@
     font-size: 20px;
   }
 }
+
+/* Новорічний сугроб внизу Hero */
+:global([data-theme="newyear"]) .hero::after {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+
+  height: 28px;
+
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      #ffffff 0,
+      #ffffff 15px,
+      transparent 16px
+    ),
+    linear-gradient(#ffffff, #ffffff);
+  background-size:
+    36px 28px,
+    100% 8px;
+  background-repeat: repeat-x, no-repeat;
+  background-position:
+    0 0,
+    0 100%;
+
+  pointer-events: none;
+}

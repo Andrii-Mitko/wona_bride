@@ -328,3 +328,100 @@
     color: #975052;
   }
 }
+
+/* ---------- NEW YEAR ---------- */
+
+:global([data-theme="newyear"]) .header::after {
+  content: "";
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+
+  height: 18px;
+
+  /* Дріт + лампочки чотирьох кольорів */
+  background-image:
+    radial-gradient(
+      circle at 12px 10px,
+      #ff4d4d 0,
+      #ff4d4d 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at 36px 10px,
+      #ffd76a 0,
+      #ffd76a 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at 60px 10px,
+      #4dd37a 0,
+      #4dd37a 4px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at 84px 10px,
+      #4da6ff 0,
+      #4da6ff 4px,
+      transparent 5px
+    ),
+    linear-gradient(#5a3a3a, #5a3a3a);
+  background-size:
+    96px 18px,
+    96px 18px,
+    96px 18px,
+    96px 18px,
+    100% 2px;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+
+  filter: drop-shadow(0 0 4px rgba(255, 215, 106, 0.8));
+
+  pointer-events: none;
+
+  animation: lightsTwinkle 2s ease-in-out infinite alternate;
+}
+
+@keyframes lightsTwinkle {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-theme="newyear"]) .header::after {
+    animation: none;
+  }
+}
+
+:global([data-theme="newyear"]) .header::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 4px;
+
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #d6202b 0,
+    #d6202b 8px,
+    #ffffff 8px,
+    #ffffff 16px
+  );
+
+  pointer-events: none;
+}
