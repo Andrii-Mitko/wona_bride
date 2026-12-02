@@ -78,7 +78,7 @@ npm run dev
 
 # create a production build (includes type checking)
 npm run build
-```
+``
 
 Environment variables (MongoDB URI, Cloudinary credentials, Telegram bot token, etc.) are configured in `.env.local`.
 
@@ -96,3 +96,4 @@ Building modern, scalable, and user-friendly web applications with React, Next.j
 ---
 
 © 2026 WONA Bride. All rights reserved.
+```
