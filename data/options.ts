@@ -31,7 +31,7 @@ export const dressStyles = [
 ];
 
 export const dressFabrics = [
-  { value: "satin", label: "Сатін" },
+  { value: "satin", label: "Сатин" },
   { value: "mikado", label: "Мікадо" },
   { value: "lace", label: "Мереживо" },
   { value: "tulle", label: "Фатин" },
@@ -53,4 +53,10 @@ export const dressFabrics = [
   { value: "suiting", label: "Костюмка" },
   { value: "polished-suiting", label: "Полірована костюмка" },
   { value: "cotton", label: "Бавовна" },
+  { value: "linen", label: "Льон" },
+  { value: "velvet", label: "Велюр" },
+  { value: "denim", label: "Джинс" },
+  { value: "suede", label: "Замш" },
+  { value: "leather", label: "Шкіра" },
+  { value: "atlas", label: "Атлас" },
 ];
