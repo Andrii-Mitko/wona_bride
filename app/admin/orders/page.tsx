@@ -3,7 +3,7 @@ import Order from "@/models/Order";
 import OrderStatus from "@/components/OrderStatus/OrderStatus";
 import css from "../admin.module.css";
 import Pagination from "@/components/Pagination/Pagination";
-import { cookies } from "next/headers";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 type Props = {
@@ -13,11 +13,7 @@ type Props = {
 };
 
 export default async function OrdersPage({ searchParams }: Props) {
-  const cookieStore = await cookies();
-
-  const adminAuth = cookieStore.get("admin-auth");
-
-  if (!adminAuth || adminAuth.value !== "true") {
+  if (!(await isAdminAuthenticated())) {
     redirect("/admin/login");
   }
 

@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Pagination from "@/components/Pagination/Pagination";
 import { connectDB } from "@/lib/mongodb";
@@ -19,11 +19,7 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<AdminSearchParams>;
 }) {
-  const cookieStore = await cookies();
-
-  const adminAuth = cookieStore.get("admin-auth");
-
-  if (!adminAuth || adminAuth.value !== "true") {
+  if (!(await isAdminAuthenticated())) {
     redirect("/admin/login");
   }
 

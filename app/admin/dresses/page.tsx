@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -23,11 +23,7 @@ type Props = {
 };
 
 export default async function AdminDressesPage({ searchParams }: Props) {
-  const cookieStore = await cookies();
-
-  const adminAuth = cookieStore.get("admin-auth");
-
-  if (!adminAuth || adminAuth.value !== "true") {
+  if (!(await isAdminAuthenticated())) {
     redirect("/admin/login");
   }
 

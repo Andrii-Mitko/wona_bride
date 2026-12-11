@@ -1,6 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import Feedback from "@/models/Feedback";
-import { cookies } from "next/headers";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import FeedbackAdminList from "@/components/FeedbackAdminList/FeedbackAdminList";
 import Pagination from "@/components/Pagination/Pagination";
@@ -17,6 +17,10 @@ export const dynamic = "force-dynamic";
 export default async function AdminFeedbackPage({ searchParams }: Props) {
   await connectDB();
 
+  if (!(await isAdminAuthenticated())) {
+    redirect("/admin/login");
+  }
+
   const params = await searchParams;
 
   const currentPage = Number(params.page) || 1;
@@ -24,14 +28,6 @@ export default async function AdminFeedbackPage({ searchParams }: Props) {
   const limit = 20;
 
   const skip = (currentPage - 1) * limit;
-
-  const cookieStore = await cookies();
-
-  const adminAuth = cookieStore.get("admin-auth");
-
-  if (!adminAuth || adminAuth.value !== "true") {
-    redirect("/admin/login");
-  }
 
   const totalFeedbacks = await Feedback.countDocuments();
 
