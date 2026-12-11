@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { feedbackSchema, FeedbackFormData } from "@/lib/validation/feedback";
@@ -13,7 +13,7 @@ export default function FeedbackForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<FeedbackFormData>({
@@ -25,7 +25,7 @@ export default function FeedbackForm() {
     },
   });
 
-  const rating = watch("rating");
+  const rating = useWatch({ control, name: "rating" });
 
   const onSubmit = async (data: FeedbackFormData) => {
     try {

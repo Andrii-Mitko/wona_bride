@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createSlug } from "@/lib/utils/slug";
 import { dressSchema, DressFormData } from "@/lib/validation/dress";
@@ -27,7 +27,7 @@ export default function DressForm({ initialData }: Props) {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DressFormData>({
     resolver: zodResolver(dressSchema),
@@ -53,13 +53,14 @@ export default function DressForm({ initialData }: Props) {
     },
   });
   const router = useRouter();
-  const sizeType = watch("sizeType");
 
-  const selectedSizes = watch("sizes") ?? [];
-  const selectedImages = watch("images") ?? [];
-  const selectedCategories = watch("category") ?? [];
-  const selectedStyles = watch("style") ?? [];
-  const selectedFabrics = watch("fabric") ?? [];
+  const sizeType = useWatch({ control, name: "sizeType" });
+
+  const selectedSizes = useWatch({ control, name: "sizes" }) ?? [];
+  const selectedImages = useWatch({ control, name: "images" }) ?? [];
+  const selectedCategories = useWatch({ control, name: "category" }) ?? [];
+  const selectedStyles = useWatch({ control, name: "style" }) ?? [];
+  const selectedFabrics = useWatch({ control, name: "fabric" }) ?? [];
 
   const onSubmit = async (data: DressFormData) => {
     try {
