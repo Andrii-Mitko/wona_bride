@@ -13,6 +13,8 @@ type CartStore = {
   removeFromCart: (id: string, size: string) => void;
 
   clearCart: () => void;
+
+  setItems: (items: CartItem[]) => void;
 };
 
 export const useCartStore = create<CartStore>()(
@@ -51,6 +53,8 @@ export const useCartStore = create<CartStore>()(
         })),
 
       clearCart: () => set({ items: [] }),
+
+      setItems: (items) => set({ items }),
     }),
     {
       name: "wona-cart",

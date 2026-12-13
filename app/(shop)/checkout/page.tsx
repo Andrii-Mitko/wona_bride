@@ -7,11 +7,14 @@ import { useCartStore } from "@/store/cartStore";
 import { orderSchema, type OrderFormData } from "@/lib/validation/order";
 import { useRouter } from "next/navigation";
 import css from "./checkout.module.css";
+import { useSyncCart } from "@/hooks/useSyncCart";
 
 export default function CheckoutPage() {
   const router = useRouter();
 
   const items = useCartStore((state) => state.items);
+
+  const { isSyncing } = useSyncCart();
 
   const total = items.reduce((sum, item) => sum + item.dress.price, 0);
 
@@ -59,7 +62,13 @@ export default function CheckoutPage() {
 
       router.push("/success");
     } else {
-      alert("Не вдалося оформити замовлення. Спробуйте ще раз.");
+      const result = (await response.json().catch(() => ({}))) as {
+        message?: string;
+      };
+
+      alert(
+        result.message ?? "Не вдалося оформити замовлення. Спробуйте ще раз.",
+      );
     }
   };
 
@@ -91,7 +100,9 @@ export default function CheckoutPage() {
             <strong> {total.toLocaleString("uk-UA")} ₴</strong>
           </div>
 
-          <button type="submit">Підтвердити замовлення</button>
+          <button type="submit" disabled={isSyncing}>
+            {isSyncing ? "Перевіряємо кошик..." : "Підтвердити замовлення"}
+          </button>
         </form>
       </div>
     </section>

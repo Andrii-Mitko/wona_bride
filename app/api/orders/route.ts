@@ -1,18 +1,33 @@
 import { NextResponse } from "next/server";
+import { isValidObjectId } from "mongoose";
 import { sendTelegram } from "@/lib/telegram";
 import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
+import DressModel from "@/models/DressModel";
 import { createOrderSchema } from "@/lib/validation/order";
 
-type OrderItem = {
+type DressForOrder = {
+  _id: { toString(): string };
+  name: string;
+  price: number;
+  sizes: string[];
+  availability: "available" | "order" | "waiting";
+};
+
+type VerifiedItem = {
+  dressId: string;
   name: string;
   size: string;
   price: number;
 };
 
+function badRequest(message: string) {
+  return NextResponse.json({ success: false, message }, { status: 400 });
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body: unknown = await request.json();
 
     const result = createOrderSchema.safeParse(body);
 
@@ -27,18 +42,66 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = result.data;
+    const { customer, items } = result.data;
+
+    if (items.some((item) => !isValidObjectId(item.dressId))) {
+      return badRequest("Некоректний товар у кошику");
+    }
 
     await connectDB();
 
+    // Беремо сукні з бази: ціна, назва, розміри й наявність — тільки звідси.
+    const uniqueIds = [...new Set(items.map((item) => item.dressId))];
+
+    const dresses = await DressModel.find({ _id: { $in: uniqueIds } })
+      .select("name price sizes availability")
+      .lean<DressForOrder[]>();
+
+    const dressesById = new Map(
+      dresses.map((dress) => [dress._id.toString(), dress]),
+    );
+
+    const verifiedItems: VerifiedItem[] = [];
+
+    for (const item of items) {
+      const dress = dressesById.get(item.dressId);
+
+      if (!dress) {
+        return badRequest("Одна із суконь більше недоступна. Оновіть кошик.");
+      }
+
+      if (dress.availability === "waiting") {
+        return badRequest(
+          `Сукня «${dress.name}» поки очікується і недоступна для замовлення`,
+        );
+      }
+
+      if (!dress.sizes.includes(item.size)) {
+        return badRequest(
+          `Розмір ${item.size} недоступний для сукні «${dress.name}»`,
+        );
+      }
+
+      verifiedItems.push({
+        dressId: item.dressId,
+        name: dress.name,
+        size: item.size,
+        price: dress.price,
+      });
+    }
+
+    const total = verifiedItems.reduce((sum, item) => sum + item.price, 0);
+
     const order = await Order.create({
-      ...data,
+      customer,
+      items: verifiedItems,
+      total,
       status: "new",
     });
 
-    const items = data.items
+    const itemsText = verifiedItems
       .map(
-        (item: OrderItem) =>
+        (item) =>
           `👗 ${item.name}
 📏 Розмір: ${item.size}
 💰 ${item.price} ₴`,
@@ -48,16 +111,16 @@ export async function POST(request: Request) {
     const message = `
 🛒 Нове замовлення на ПОКУПКУ
 👤 Клієнт:
-${data.customer.name}
+${customer.name}
 📞 Телефон:
-${data.customer.phone}
+${customer.phone}
 📧 Email:
-${data.customer.email}
-${items}
+${customer.email}
+${itemsText}
 💰 Разом:
-${data.total} ₴
+${total} ₴
 💬 Коментар:
-${data.customer.comment || "-"}
+${customer.comment || "-"}
 🆕 Статус:
 Нове замовлення
 `;

@@ -24,14 +24,11 @@ export const createOrderSchema = z.object({
     .array(
       z.object({
         dressId: z.string().min(1),
-        name: z.string().min(1),
         size: z.string().min(1),
-        price: z.number().positive(),
       }),
     )
-    .min(1, "Кошик порожній"),
-
-  total: z.number().positive(),
+    .min(1, "Кошик порожній")
+    .max(10, "Забагато товарів у замовленні"),
 });
 
 export type CreateOrderData = z.infer<typeof createOrderSchema>;
