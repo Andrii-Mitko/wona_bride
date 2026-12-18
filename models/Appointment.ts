@@ -4,7 +4,7 @@ const appointmentSchema = new Schema(
   {
     dressName: {
       type: String,
-      required: true,
+      default: "Без конкретної сукні",
     },
 
     sizes: {

@@ -1,6 +1,7 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import css from "./AppointmentForm.module.css";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@/components/Spinner/Spinner";
@@ -69,6 +70,10 @@ export default function AppointmentForm({
       router.push("/appointment-success");
     } catch (error) {
       console.error(error);
+
+      toast.error(
+        "Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте нам: +38 (096) 671 57 46",
+      );
     }
   };
   return (

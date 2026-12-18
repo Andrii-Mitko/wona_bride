@@ -18,7 +18,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const data = result.data;
+    const data = {
+      ...result.data,
+      dressName: result.data.dressName?.trim() || "Без конкретної сукні",
+    };
 
     await connectDB();
 
