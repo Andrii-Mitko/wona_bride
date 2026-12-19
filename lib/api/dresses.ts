@@ -2,6 +2,7 @@ import "server-only";
 
 import { connectDB } from "@/lib/mongodb";
 import DressModel from "@/models/DressModel";
+import { escapeRegex } from "@/lib/utils/regex";
 
 import type { Dress, DressCategory } from "@/types/dress";
 
@@ -70,13 +71,41 @@ function normalizeDress(dress: {
   };
 }
 
+const MAX_PAGE = 10_000;
+const MAX_LIMIT = 50;
+const MAX_QUERY_LENGTH = 100;
+const SEARCH_FIELDS = ["name", "article", "style", "fabric", "color"];
+
+function toPositiveInt(
+  value: number | undefined,
+  fallback: number,
+  max: number,
+): number {
+  if (value === undefined || !Number.isFinite(value) || value < 1) {
+    return fallback;
+  }
+
+  return Math.min(Math.floor(value), max);
+}
+
+function toPrice(value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value) || value < 0) {
+    return undefined;
+  }
+
+  return value;
+}
+
 export async function getDresses(
   params?: GetDressesParams,
 ): Promise<GetDressesResponse> {
   await connectDB();
 
-  const page = params?.page ?? 1;
-  const limit = params?.limit ?? 8;
+  const page = toPositiveInt(params?.page, 1, MAX_PAGE);
+  const limit = toPositiveInt(params?.limit, 8, MAX_LIMIT);
+  const minPrice = toPrice(params?.minPrice);
+  const maxPrice = toPrice(params?.maxPrice);
+  const query = params?.query?.trim().slice(0, MAX_QUERY_LENGTH);
 
   const filter: Record<string, unknown> = {};
 
@@ -92,53 +121,29 @@ export async function getDresses(
     filter.sizes = params.size;
   }
 
-  if (params?.minPrice !== undefined || params?.maxPrice !== undefined) {
+  if (minPrice !== undefined || maxPrice !== undefined) {
     const priceFilter: Record<string, number> = {};
 
-    if (params.minPrice !== undefined) {
-      priceFilter.$gte = params.minPrice;
+    if (minPrice !== undefined) {
+      priceFilter.$gte = minPrice;
     }
 
-    if (params.maxPrice !== undefined) {
-      priceFilter.$lte = params.maxPrice;
+    if (maxPrice !== undefined) {
+      priceFilter.$lte = maxPrice;
     }
 
     filter.price = priceFilter;
   }
 
-  if (params?.query) {
-    filter.$or = [
-      {
-        name: {
-          $regex: params.query,
-          $options: "i",
-        },
+  if (query) {
+    const pattern = escapeRegex(query);
+
+    filter.$or = SEARCH_FIELDS.map((field) => ({
+      [field]: {
+        $regex: pattern,
+        $options: "i",
       },
-      {
-        article: {
-          $regex: params.query,
-          $options: "i",
-        },
-      },
-      {
-        style: {
-          $regex: params.query,
-          $options: "i",
-        },
-      },
-      {
-        fabric: {
-          $regex: params.query,
-          $options: "i",
-        },
-      },
-      {
-        color: {
-          $regex: params.query,
-          $options: "i",
-        },
-      },
-    ];
+    }));
   }
 
   const totalItems = await DressModel.countDocuments(filter);
