@@ -5,7 +5,7 @@ import { categoryLabels, styleLabels } from "@/lib/utils/dress";
 import { Dress } from "@/types/dress";
 import css from "./ProductDetails.module.css";
 import SizeSelector from "@/components/SizeSelector/SizeSelector";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
 import ShareButton from "@/components/ShareButton/ShareButton";
@@ -19,7 +19,35 @@ type Props = {
 
 export default function ProductDetails({ dress }: Props) {
   const [selectedSize, setSelectedSize] = useState("");
+  const [sizeHintId, setSizeHintId] = useState<number | null>(null);
   const addToCart = useCartStore((state) => state.addToCart);
+
+  useEffect(() => {
+    if (sizeHintId === null) {
+      return;
+    }
+
+    const timer = setTimeout(() => setSizeHintId(null), 3000);
+
+    return () => clearTimeout(timer);
+  }, [sizeHintId]);
+
+  const handleSizeSelect = (size: string) => {
+    setSelectedSize(size);
+    setSizeHintId(null);
+  };
+
+  const handleAddToCart = () => {
+    if (!selectedSize) {
+      setSizeHintId(Date.now());
+      return;
+    }
+
+    addToCart(dress, selectedSize);
+
+    toast.success("Сукню додано в кошик 🛒");
+  };
+
   return (
     <div className={css.content}>
       <div className={css.titleRow}>
@@ -86,27 +114,24 @@ export default function ProductDetails({ dress }: Props) {
 
       <h2 className={css.subtitle}>Розміри</h2>
 
-      <SizeSelector sizes={dress.sizes} onSelect={setSelectedSize} />
+      <SizeSelector sizes={dress.sizes} onSelect={handleSizeSelect} />
 
       {dress.availability !== "waiting" && (
-        <button
-          type="button"
-          className={css.addToCart}
-          onClick={() => {
-            if (!selectedSize) {
-              toast.error("Оберіть розмір сукні, який вам підходить", {
-                id: "select-size",
-              });
-              return;
-            }
+        <div className={css.cartAction}>
+          {sizeHintId !== null && (
+            <p key={sizeHintId} className={css.sizeHint} role="alert">
+              Оберіть розмір сукні, який вам підходить
+            </p>
+          )}
 
-            addToCart(dress, selectedSize);
-
-            toast.success("Сукню додано в кошик 🛒");
-          }}
-        >
-          🛒 Додати в кошик
-        </button>
+          <button
+            type="button"
+            className={css.addToCart}
+            onClick={handleAddToCart}
+          >
+            🛒 Додати в кошик
+          </button>
+        </div>
       )}
       <ShareButton title={dress.name} />
       <ProductTrust />

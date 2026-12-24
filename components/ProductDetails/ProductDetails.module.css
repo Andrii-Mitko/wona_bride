@@ -88,6 +88,66 @@
   cursor: pointer;
 }
 
+.cartAction {
+  position: relative;
+}
+
+.sizeHint {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 2;
+
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+
+  border-radius: 10px;
+  background-color: #2f2a2a;
+  color: white;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+
+  transform: translateX(-50%);
+  animation: sizeHintIn 0.25s ease-out;
+  pointer-events: none;
+}
+
+.sizeHint::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+
+  border: 7px solid transparent;
+  border-top-color: #2f2a2a;
+
+  transform: translateX(-50%);
+}
+
+@keyframes sizeHintIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sizeHint {
+    animation: none;
+  }
+}
+
 .availability {
   width: fit-content;
 
