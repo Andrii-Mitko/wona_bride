@@ -88,10 +88,6 @@
   cursor: pointer;
 }
 
-.addToCart:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .availability {
   width: fit-content;
 

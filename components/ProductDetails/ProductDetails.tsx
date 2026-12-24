@@ -92,8 +92,14 @@ export default function ProductDetails({ dress }: Props) {
         <button
           type="button"
           className={css.addToCart}
-          disabled={!selectedSize}
           onClick={() => {
+            if (!selectedSize) {
+              toast.error("Оберіть розмір сукні, який вам підходить", {
+                id: "select-size",
+              });
+              return;
+            }
+
             addToCart(dress, selectedSize);
 
             toast.success("Сукню додано в кошик 🛒");
