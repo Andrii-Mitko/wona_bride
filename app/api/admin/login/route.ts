@@ -5,6 +5,14 @@ import {
   ADMIN_SESSION_MAX_AGE,
   createAdminSessionToken,
 } from "@/lib/auth";
+import {
+  RATE_LIMITS,
+  checkRateLimit,
+  getClientIp,
+  hitRateLimit,
+  resetRateLimit,
+  tooManyRequests,
+} from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -15,6 +23,15 @@ function safeEqual(value: string, expected: string): boolean {
   return (
     valueBuffer.length === expectedBuffer.length &&
     timingSafeEqual(valueBuffer, expectedBuffer)
+  );
+}
+
+async function rejectLogin(ip: string) {
+  await hitRateLimit(RATE_LIMITS.adminLogin, ip);
+
+  return NextResponse.json(
+    { success: false, message: "Невірний логін або пароль" },
+    { status: 401 },
   );
 }
 
@@ -32,6 +49,16 @@ export async function POST(request: Request) {
       );
     }
 
+    const ip = getClientIp(request);
+    const loginLimit = await checkRateLimit(RATE_LIMITS.adminLogin, ip);
+
+    if (!loginLimit.allowed) {
+      return tooManyRequests(
+        loginLimit.retryAfterSeconds,
+        `Забагато невдалих спроб. Спробуйте через ${Math.ceil(loginLimit.retryAfterSeconds / 60)} хв.`,
+      );
+    }
+
     const body: unknown = await request.json();
 
     if (
@@ -44,21 +71,17 @@ export async function POST(request: Request) {
       body.login.length > 200 ||
       body.password.length > 200
     ) {
-      return NextResponse.json(
-        { success: false, message: "Невірний логін або пароль" },
-        { status: 401 },
-      );
+      return rejectLogin(ip);
     }
 
     if (
       !safeEqual(body.login, adminLogin) ||
       !safeEqual(body.password, adminPassword)
     ) {
-      return NextResponse.json(
-        { success: false, message: "Невірний логін або пароль" },
-        { status: 401 },
-      );
+      return rejectLogin(ip);
     }
+
+    await resetRateLimit(RATE_LIMITS.adminLogin, ip);
 
     const response = NextResponse.json({ success: true });
 

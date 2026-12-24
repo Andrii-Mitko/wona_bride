@@ -1,13 +1,16 @@
 "use client";
 
+import type { BaseSyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useCartStore } from "@/store/cartStore";
 import { orderSchema, type OrderFormData } from "@/lib/validation/order";
 import { useRouter } from "next/navigation";
-import css from "./checkout.module.css";
 import { useSyncCart } from "@/hooks/useSyncCart";
+import HoneypotField from "@/components/HoneypotField/HoneypotField";
+import { getHoneypotValue } from "@/lib/honeypot";
+import css from "./checkout.module.css";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -26,7 +29,7 @@ export default function CheckoutPage() {
     resolver: zodResolver(orderSchema),
   });
 
-  const onSubmit = async (data: OrderFormData) => {
+  const onSubmit = async (data: OrderFormData, event?: BaseSyntheticEvent) => {
     const order = {
       customer: {
         name: data.name,
@@ -43,6 +46,8 @@ export default function CheckoutPage() {
       })),
 
       total,
+
+      website: getHoneypotValue(event),
     };
 
     const response = await fetch("/api/orders", {
@@ -78,6 +83,7 @@ export default function CheckoutPage() {
         <h1 className={css.title}>Оформлення замовлення</h1>
 
         <form className={css.form} onSubmit={handleSubmit(onSubmit)}>
+          <HoneypotField />
           <input type="text" placeholder="Ваше ім'я" {...register("name")} />
 
           {errors.name && <p className={css.error}>{errors.name.message}</p>}

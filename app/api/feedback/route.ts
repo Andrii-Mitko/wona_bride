@@ -2,8 +2,14 @@ import { NextResponse } from "next/server";
 
 import { connectDB } from "@/lib/mongodb";
 import Feedback from "@/models/Feedback";
-
 import { feedbackSchema } from "@/lib/validation/feedback";
+import {
+  RATE_LIMITS,
+  getClientIp,
+  hitRateLimit,
+  tooManyRequests,
+} from "@/lib/rateLimit";
+import { isHoneypotFilled } from "@/lib/honeypot";
 
 // получить отзывы
 export async function GET() {
@@ -21,9 +27,22 @@ export async function GET() {
 // добавить отзыв
 export async function POST(req: Request) {
   try {
-    await connectDB();
+    const rateLimit = await hitRateLimit(
+      RATE_LIMITS.feedback,
+      getClientIp(req),
+    );
 
-    const body = await req.json();
+    if (!rateLimit.allowed) {
+      return tooManyRequests(rateLimit.retryAfterSeconds);
+    }
+
+    const body: unknown = await req.json();
+
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ success: true }, { status: 201 });
+    }
+
+    await connectDB();
 
     const result = feedbackSchema.safeParse(body);
 

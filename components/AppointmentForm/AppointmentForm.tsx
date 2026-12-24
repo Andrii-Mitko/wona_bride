@@ -1,10 +1,14 @@
 "use client";
+
+import type { BaseSyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import css from "./AppointmentForm.module.css";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@/components/Spinner/Spinner";
+import HoneypotField from "@/components/HoneypotField/HoneypotField";
+import { getHoneypotValue } from "@/lib/honeypot";
 import {
   appointmentSchema,
   type AppointmentFormData,
@@ -53,15 +57,30 @@ export default function AppointmentForm({
     },
   });
 
-  const onSubmit = async (data: AppointmentFormData) => {
+  const onSubmit = async (
+    data: AppointmentFormData,
+    event?: BaseSyntheticEvent,
+  ) => {
     try {
       const response = await fetch("/api/appointment", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          website: getHoneypotValue(event),
+        }),
       });
+
+      if (response.status === 429) {
+        const result = (await response.json().catch(() => ({}))) as {
+          message?: string;
+        };
+
+        toast.error(result.message ?? "Забагато спроб. Спробуйте пізніше.");
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Помилка відправки");
@@ -86,6 +105,7 @@ export default function AppointmentForm({
       )}
       <form className={css.form} onSubmit={handleSubmit(onSubmit)}>
         <input type="hidden" {...register("dressName")} />
+        <HoneypotField />
         {sizes.length > 0 && (
           <div className={css.sizes}>
             <p className={css.label}>Оберіть розмір *</p>

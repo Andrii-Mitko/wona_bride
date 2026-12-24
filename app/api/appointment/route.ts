@@ -1,10 +1,30 @@
 import { connectDB } from "@/lib/mongodb";
 import Appointment from "@/models/Appointment";
 import { appointmentSchema } from "@/lib/validation/appointment";
+import {
+  RATE_LIMITS,
+  getClientIp,
+  hitRateLimit,
+  tooManyRequests,
+} from "@/lib/rateLimit";
+import { isHoneypotFilled } from "@/lib/honeypot";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const rateLimit = await hitRateLimit(
+      RATE_LIMITS.appointment,
+      getClientIp(req),
+    );
+
+    if (!rateLimit.allowed) {
+      return tooManyRequests(rateLimit.retryAfterSeconds);
+    }
+
+    const body: unknown = await req.json();
+
+    if (isHoneypotFilled(body)) {
+      return Response.json({ success: true });
+    }
 
     const result = appointmentSchema.safeParse(body);
 

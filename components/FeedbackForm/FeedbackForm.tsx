@@ -2,10 +2,12 @@
 
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, type BaseSyntheticEvent } from "react";
 import { feedbackSchema, FeedbackFormData } from "@/lib/validation/feedback";
 import { useRouter } from "next/navigation";
 import css from "./FeedbackForm.module.css";
+import HoneypotField from "@/components/HoneypotField/HoneypotField";
+import { getHoneypotValue } from "@/lib/honeypot";
 
 export default function FeedbackForm() {
   const router = useRouter();
@@ -27,7 +29,10 @@ export default function FeedbackForm() {
 
   const rating = useWatch({ control, name: "rating" });
 
-  const onSubmit = async (data: FeedbackFormData) => {
+  const onSubmit = async (
+    data: FeedbackFormData,
+    event?: BaseSyntheticEvent,
+  ) => {
     try {
       setLoading(true);
       setMessage("");
@@ -37,8 +42,20 @@ export default function FeedbackForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          website: getHoneypotValue(event),
+        }),
       });
+
+      if (response.status === 429) {
+        const result = (await response.json().catch(() => ({}))) as {
+          message?: string;
+        };
+
+        setMessage(result.message ?? "Забагато спроб. Спробуйте пізніше.");
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Помилка відправки");
@@ -70,6 +87,8 @@ export default function FeedbackForm() {
   return (
     <form className={css.form} onSubmit={handleSubmit(onSubmit)}>
       <h3 className={css.title}>Залишити відгук</h3>
+
+      <HoneypotField />
 
       <input
         className={css.input}

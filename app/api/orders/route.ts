@@ -5,6 +5,13 @@ import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import DressModel from "@/models/DressModel";
 import { createOrderSchema } from "@/lib/validation/order";
+import {
+  RATE_LIMITS,
+  getClientIp,
+  hitRateLimit,
+  tooManyRequests,
+} from "@/lib/rateLimit";
+import { isHoneypotFilled } from "@/lib/honeypot";
 
 type DressForOrder = {
   _id: { toString(): string };
@@ -27,7 +34,20 @@ function badRequest(message: string) {
 
 export async function POST(request: Request) {
   try {
+    const rateLimit = await hitRateLimit(
+      RATE_LIMITS.order,
+      getClientIp(request),
+    );
+
+    if (!rateLimit.allowed) {
+      return tooManyRequests(rateLimit.retryAfterSeconds);
+    }
+
     const body: unknown = await request.json();
+
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ success: true }, { status: 201 });
+    }
 
     const result = createOrderSchema.safeParse(body);
 
