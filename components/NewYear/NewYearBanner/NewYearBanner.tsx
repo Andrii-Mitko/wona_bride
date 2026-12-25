@@ -3,16 +3,39 @@
 import { useSyncExternalStore } from "react";
 import css from "./NewYearBanner.module.css";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+type PluralForms = Record<string, string>;
 
-const dayForms: Record<string, string> = {
+const MINUTE_MS = 60 * 1000;
+const MINUTES_IN_HOUR = 60;
+const MINUTES_IN_DAY = 24 * MINUTES_IN_HOUR;
+
+const dayForms: PluralForms = {
   one: "день",
   few: "дні",
   many: "днів",
   other: "днів",
 };
 
-const getDaysLeft = (): number | null => {
+const hourForms: PluralForms = {
+  one: "година",
+  few: "години",
+  many: "годин",
+  other: "годин",
+};
+
+const minuteForms: PluralForms = {
+  one: "хвилина",
+  few: "хвилини",
+  many: "хвилин",
+  other: "хвилин",
+};
+
+const pluralRules = new Intl.PluralRules("uk");
+
+const withWord = (value: number, forms: PluralForms) =>
+  `${value} ${forms[pluralRules.select(value)]}`;
+
+const getMinutesLeft = (): number | null => {
   const now = new Date();
 
   // У січні відлік уже не показуємо
@@ -20,39 +43,48 @@ const getDaysLeft = (): number | null => {
 
   const target = new Date(now.getFullYear() + 1, 0, 1);
 
-  return Math.ceil((target.getTime() - now.getTime()) / DAY_MS);
+  return Math.ceil((target.getTime() - now.getTime()) / MINUTE_MS);
 };
 
-// Дата не змінюється сама по собі, підписка не потрібна
-const subscribe = () => () => {};
+const formatTimeLeft = (minutesLeft: number): string => {
+  const days = Math.floor(minutesLeft / MINUTES_IN_DAY);
+  const hours = Math.floor((minutesLeft % MINUTES_IN_DAY) / MINUTES_IN_HOUR);
+  const minutes = minutesLeft % MINUTES_IN_HOUR;
+
+  const parts = [withWord(minutes, minuteForms)];
+
+  if (days > 0 || hours > 0) parts.unshift(withWord(hours, hourForms));
+  if (days > 0) parts.unshift(withWord(days, dayForms));
+
+  return parts.join(" ");
+};
+
+// Перевіряємо час щосекунди, але перемальовуємо лише коли змінилась хвилина
+const subscribe = (onChange: () => void) => {
+  const timer = setInterval(onChange, 1000);
+
+  return () => clearInterval(timer);
+};
 
 // На сервері повертаємо null, щоб гідратація збігалась
 const getServerSnapshot = (): number | null => null;
 
 export default function NewYearBanner() {
-  const daysLeft = useSyncExternalStore(
+  const minutesLeft = useSyncExternalStore(
     subscribe,
-    getDaysLeft,
+    getMinutesLeft,
     getServerSnapshot,
   );
-
-  const word =
-    daysLeft !== null
-      ? dayForms[new Intl.PluralRules("uk").select(daysLeft)]
-      : "";
 
   return (
     <div className={css.banner} role="note">
       <p className={css.text}>
         <span>🎄 З наступаючими святами!</span>
 
-        {daysLeft !== null && (
+        {minutesLeft !== null && (
           <span>
             ✨ До Нового року залишилося:{" "}
-            <strong>
-              {daysLeft} {word}
-            </strong>{" "}
-            ✨
+            <strong>{formatTimeLeft(minutesLeft)}</strong> ✨
           </span>
         )}
       </p>
