@@ -57,6 +57,12 @@ const OrderSchema = new Schema(
       enum: ["new", "confirmed", "completed", "cancelled"],
       default: "new",
     },
+
+    idempotencyKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
   },
   {
     timestamps: true,

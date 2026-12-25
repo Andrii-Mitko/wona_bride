@@ -29,6 +29,8 @@ export const createOrderSchema = z.object({
     )
     .min(1, "Кошик порожній")
     .max(10, "Забагато товарів у замовленні"),
+
+  idempotencyKey: z.uuid().optional(),
 });
 
 export type CreateOrderData = z.infer<typeof createOrderSchema>;

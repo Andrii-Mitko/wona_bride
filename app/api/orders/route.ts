@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { isValidObjectId } from "mongoose";
 import { sendTelegram } from "@/lib/telegram";
 import { connectDB } from "@/lib/mongodb";
@@ -27,6 +27,15 @@ type VerifiedItem = {
   size: string;
   price: number;
 };
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
+}
 
 function badRequest(message: string) {
   return NextResponse.json({ success: false, message }, { status: 400 });
@@ -62,13 +71,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const { customer, items } = result.data;
+    const { customer, items, idempotencyKey } = result.data;
 
     if (items.some((item) => !isValidObjectId(item.dressId))) {
       return badRequest("Некоректний товар у кошику");
     }
 
     await connectDB();
+
+    if (idempotencyKey) {
+      const existingOrder = await Order.findOne({ idempotencyKey }).lean();
+
+      if (existingOrder) {
+        return NextResponse.json({ success: true, order: existingOrder });
+      }
+    }
 
     // Беремо сукні з бази: ціна, назва, розміри й наявність — тільки звідси.
     const uniqueIds = [...new Set(items.map((item) => item.dressId))];
@@ -112,12 +129,25 @@ export async function POST(request: Request) {
 
     const total = verifiedItems.reduce((sum, item) => sum + item.price, 0);
 
-    const order = await Order.create({
-      customer,
-      items: verifiedItems,
-      total,
-      status: "new",
-    });
+    let order;
+
+    try {
+      order = await Order.create({
+        customer,
+        items: verifiedItems,
+        total,
+        status: "new",
+        idempotencyKey,
+      });
+    } catch (error) {
+      if (idempotencyKey && isDuplicateKeyError(error)) {
+        const existingOrder = await Order.findOne({ idempotencyKey }).lean();
+
+        return NextResponse.json({ success: true, order: existingOrder });
+      }
+
+      throw error;
+    }
 
     const itemsText = verifiedItems
       .map(
@@ -144,7 +174,7 @@ ${customer.comment || "-"}
 🆕 Статус:
 Нове замовлення
 `;
-    await sendTelegram(message);
+    after(() => sendTelegram(message));
 
     return NextResponse.json(
       {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { BaseSyntheticEvent } from "react";
+import { useState, type BaseSyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -24,10 +24,14 @@ export default function CheckoutPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
   });
+
+  const [idempotencyKey] = useState<string | undefined>(() =>
+    crypto.randomUUID?.(),
+  );
 
   const onSubmit = async (data: OrderFormData, event?: BaseSyntheticEvent) => {
     const order = {
@@ -47,32 +51,39 @@ export default function CheckoutPage() {
 
       total,
 
+      idempotencyKey,
+
       website: getHoneypotValue(event),
     };
 
-    const response = await fetch("/api/orders", {
-      method: "POST",
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
 
-      headers: {
-        "Content-Type": "application/json",
-      },
+        headers: {
+          "Content-Type": "application/json",
+        },
 
-      body: JSON.stringify(order),
-    });
+        body: JSON.stringify(order),
+      });
 
-    if (response.ok) {
-      const clearCart = useCartStore.getState().clearCart;
+      if (!response.ok) {
+        const result = (await response.json().catch(() => ({}))) as {
+          message?: string;
+        };
 
-      clearCart();
+        alert(
+          result.message ?? "Не вдалося оформити замовлення. Спробуйте ще раз.",
+        );
+        return;
+      }
+
+      useCartStore.getState().clearCart();
 
       router.push("/success");
-    } else {
-      const result = (await response.json().catch(() => ({}))) as {
-        message?: string;
-      };
-
+    } catch {
       alert(
-        result.message ?? "Не вдалося оформити замовлення. Спробуйте ще раз.",
+        "Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.",
       );
     }
   };
@@ -106,8 +117,15 @@ export default function CheckoutPage() {
             <strong> {total.toLocaleString("uk-UA")} ₴</strong>
           </div>
 
-          <button type="submit" disabled={isSyncing}>
-            {isSyncing ? "Перевіряємо кошик..." : "Підтвердити замовлення"}
+          <button
+            type="submit"
+            disabled={isSyncing || isSubmitting || items.length === 0}
+          >
+            {isSyncing
+              ? "Перевіряємо кошик..."
+              : isSubmitting
+                ? "Відправляємо..."
+                : "Підтвердити замовлення"}
           </button>
         </form>
       </div>

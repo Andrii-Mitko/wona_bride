@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { sendTelegram } from "@/lib/telegram";
 import Appointment from "@/models/Appointment";
 import { appointmentSchema } from "@/lib/validation/appointment";
 import {
@@ -66,19 +68,7 @@ ${data.time || "-"}
 💬 Повідомлення:
 ${data.message || "-"}
 `;
-    await fetch(
-      `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          chat_id: process.env.TELEGRAM_CHAT_ID,
-          text: message,
-        }),
-      },
-    );
+    after(() => sendTelegram(message));
 
     return Response.json({
       success: true,
