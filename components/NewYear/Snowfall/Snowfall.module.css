@@ -70,3 +70,8 @@
     display: none;
   }
 }
+
+/* Видно лише в новорічному сезоні: тему вмикає lib/utils/season.ts */
+:global(html:not([data-theme="newyear"])) .snow {
+  display: none;
+}

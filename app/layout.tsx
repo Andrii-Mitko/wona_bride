@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Raleway, Cormorant_Garamond, Manrope } from "next/font/google";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
-import { isNewYear } from "@/lib/utils/season";
+import { newYearThemeScript } from "@/lib/utils/season";
 import "./globals.css";
 
 const raleway = Raleway({
@@ -191,9 +191,12 @@ export default function RootLayout({
   return (
     <html
       lang="uk"
-      data-theme={isNewYear ? "newyear" : undefined}
       className={`${raleway.variable} ${cormorant.variable} ${manrope.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: newYearThemeScript }} />
+      </head>
       <body
         className={`${raleway.variable} ${cormorant.variable} ${manrope.variable}`}
       >

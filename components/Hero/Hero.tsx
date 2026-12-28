@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import AppointmentModal from "@/components/AppointmentModal/AppointmentModal";
-import { isNewYear } from "@/lib/utils/season";
 import Ornaments from "@/components/NewYear/Ornaments/Ornaments";
 import css from "./Hero.module.css";
 
@@ -20,14 +19,12 @@ const Hero = () => {
 
       <div className={css.overlay} />
 
-      {isNewYear && <Ornaments />}
+      <Ornaments />
 
       <div className={`${css.container} ${css.heroContainer}`}>
         <div className={css.heroContent}>
           <p className={css.badge}>
-            {isNewYear
-              ? "🎄 З Новим роком! · WONA Bride"
-              : "WONA Bride · весільні та вечірні сукні у Барі"}
+            WONA Bride · весільні та вечірні сукні у Барі
           </p>
 
           <h1 className={css.heroTitle}>

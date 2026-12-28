@@ -24,10 +24,18 @@
 }
 
 /* Золотий відлік: не розривається між рядками */
-.text strong {
+.time {
+  min-height: 1.4em;
   color: #ffd76a;
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
+}
+
+/* Стала ширина, щоб рядок не смикався щосекунди */
+.seconds {
+  display: inline-block;
+  min-width: 5.8em;
+  text-align: left;
 }
 
 @keyframes bannerFlow {
@@ -36,7 +44,7 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .text {
     flex-direction: row;
     justify-content: center;
@@ -49,4 +57,9 @@
   .banner {
     animation: none;
   }
+}
+
+/* Видно лише в новорічному сезоні: тему вмикає lib/utils/season.ts */
+:global(html:not([data-theme="newyear"])) .banner {
+  display: none;
 }
