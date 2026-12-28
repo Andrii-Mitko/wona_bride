@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDressBySlug, getSimilarDresses } from "@/lib/api/dresses";
+import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { formatLabels } from "@/lib/utils/dress";
 import DressGallery from "@/components/DressGallery/DressGallery";
 import ProductDetails from "@/components/ProductDetails/ProductDetails";
 import BackButton from "@/components/BackButton/BackButton";
@@ -78,7 +80,7 @@ export default async function DressPage({ params }: Props) {
     image: dress.images,
 
     description: dress.description,
-    category: dress.category.join(", "),
+    category: formatLabels(dressCategories, dress.category),
     url: `https://wona-bride.com.ua/catalog/${dress.slug}`,
 
     additionalProperty: [
@@ -90,12 +92,12 @@ export default async function DressPage({ params }: Props) {
       {
         "@type": "PropertyValue",
         name: "Тканина",
-        value: dress.fabric.join(", "),
+        value: formatLabels(dressFabrics, dress.fabric),
       },
       {
         "@type": "PropertyValue",
         name: "Стиль",
-        value: dress.style.join(", "),
+        value: formatLabels(dressStyles, dress.style),
       },
       {
         "@type": "PropertyValue",

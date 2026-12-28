@@ -2,6 +2,8 @@ import "server-only";
 
 import { connectDB } from "@/lib/mongodb";
 import DressModel from "@/models/DressModel";
+import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { findOptionValues } from "@/lib/utils/dress";
 import { escapeRegex } from "@/lib/utils/regex";
 
 import type { Dress, DressCategory } from "@/types/dress";
@@ -75,6 +77,11 @@ const MAX_PAGE = 10_000;
 const MAX_LIMIT = 50;
 const MAX_QUERY_LENGTH = 100;
 const SEARCH_FIELDS = ["name", "article", "style", "fabric", "color"];
+const SEARCH_OPTIONS = {
+  category: dressCategories,
+  style: dressStyles,
+  fabric: dressFabrics,
+};
 
 function toPositiveInt(
   value: number | undefined,
@@ -138,12 +145,18 @@ export async function getDresses(
   if (query) {
     const pattern = escapeRegex(query);
 
-    filter.$or = SEARCH_FIELDS.map((field) => ({
-      [field]: {
-        $regex: pattern,
-        $options: "i",
-      },
-    }));
+    filter.$or = [
+      ...SEARCH_FIELDS.map((field) => ({
+        [field]: {
+          $regex: pattern,
+          $options: "i",
+        },
+      })),
+
+      ...Object.entries(SEARCH_OPTIONS).map(([field, options]) => ({
+        [field]: { $in: findOptionValues(options, query) },
+      })),
+    ];
   }
 
   const totalItems = await DressModel.countDocuments(filter);

@@ -5,7 +5,7 @@ export const dressCategories = [
   { value: "holiday", label: "Святкова" },
   { value: "graduation", label: "Випускна" },
   { value: "kids", label: "Дитяча" },
-];
+] as const;
 
 export const dressStyles = [
   { value: "princess", label: "Принцеса" },
@@ -28,7 +28,7 @@ export const dressStyles = [
   { value: "luxury", label: "Люкс" },
   { value: "sparkle", label: "Блиск" },
   { value: "transformer", label: "Трансформер" },
-];
+] as const;
 
 export const dressFabrics = [
   { value: "satin", label: "Сатин" },
@@ -46,7 +46,7 @@ export const dressFabrics = [
   { value: "sequins", label: "Паєтки" },
   { value: "beads", label: "Бісер" },
   { value: "pearls", label: "Перлини" },
-  { value: "feathers", label: "Пір`я" },
+  { value: "feathers", label: "Пір’я" },
   { value: "shine", label: "Шайн" },
   { value: "diamont", label: "Діамонт" },
   { value: "viscose", label: "Віскоза" },
@@ -59,4 +59,4 @@ export const dressFabrics = [
   { value: "suede", label: "Замш" },
   { value: "leather", label: "Шкіра" },
   { value: "atlas", label: "Атлас" },
-];
+] as const;

@@ -1,14 +1,9 @@
+import type { dressCategories, dressStyles } from "@/data/options";
 import { SizeType } from "@/lib/validation/dress";
 
-export type DressCategory =
-  | "wedding"
-  | "evening"
-  | "cocktail"
-  | "holiday"
-  | "graduation"
-  | "kids";
+export type DressCategory = (typeof dressCategories)[number]["value"];
 
-export type DressStyle = "princess" | "a-line" | "mermaid" | "minimal";
+export type DressStyle = (typeof dressStyles)[number]["value"];
 
 export type DressAvailability = "available" | "order" | "waiting";
 

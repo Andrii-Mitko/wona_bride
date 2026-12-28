@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import DressModel from "@/models/DressModel";
+import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { formatLabels } from "@/lib/utils/dress";
 import DeleteDressButton from "@/components/DeleteDressButton/DeleteDressButton";
 import css from "./page.module.css";
 
@@ -71,15 +73,17 @@ export default async function DressPage({ params }: Props) {
           </p>
 
           <p>
-            <strong>Категорія:</strong> {dress.category.join(", ")}
+            <strong>Категорія:</strong>{" "}
+            {formatLabels(dressCategories, dress.category)}
           </p>
 
           <p>
-            <strong>Стиль:</strong> {dress.style.join(", ")}
+            <strong>Стиль:</strong> {formatLabels(dressStyles, dress.style)}
           </p>
 
           <p>
-            <strong>Матеріал:</strong> {dress.fabric.join(", ")}
+            <strong>Матеріал:</strong>{" "}
+            {formatLabels(dressFabrics, dress.fabric)}
           </p>
 
           <p>

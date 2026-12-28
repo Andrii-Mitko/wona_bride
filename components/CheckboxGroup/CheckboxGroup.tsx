@@ -9,7 +9,7 @@ type Option = {
 
 type Props = {
   title: string;
-  options: Option[];
+  options: readonly Option[];
   selected: string[];
   onChange: (value: string[]) => void;
 };

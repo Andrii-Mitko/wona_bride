@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import WishlistButton from "@/components/WishlistButton/WishlistButton";
 import { Dress, DressCategory } from "@/types/dress";
-import { categoryLabels } from "@/lib/utils/dress";
+import { dressCategories } from "@/data/options";
+import { getOptionLabel } from "@/lib/utils/dress";
 import css from "./DressCard.module.css";
 
 type Props = {
@@ -35,7 +36,9 @@ const DressCard = ({ dress, priority = false, activeCategory }: Props) => {
         <h3 className={css.title}>{dress.name}</h3>
 
         <p className={css.category}>
-          {displayCategory ? categoryLabels[displayCategory] : ""} сукня
+          {displayCategory
+            ? getOptionLabel(dressCategories, displayCategory)
+            : ""}{" "}
         </p>
 
         <p className={css.price}>{dress.price.toLocaleString("uk-UA")} ₴</p>

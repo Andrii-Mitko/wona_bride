@@ -1,30 +1,53 @@
-import { DressCategory } from "@/types/dress";
+import { dressCategories } from "@/data/options";
+import type { DressCategory } from "@/types/dress";
 
-const categories: DressCategory[] = [
-  "wedding",
-  "evening",
-  "cocktail",
-  "holiday",
-  "graduation",
-  "kids",
-];
+type DressOption = {
+  readonly value: string;
+  readonly label: string;
+};
 
 export function isDressCategory(value: string): value is DressCategory {
-  return categories.includes(value as DressCategory);
+  return dressCategories.some((category) => category.value === value);
 }
 
-export const styleLabels = {
-  princess: "Принцеса",
-  "a-line": "А-силует",
-  mermaid: "Русалка",
-  minimal: "Мінімалізм",
-} as const;
+export function getOptionLabel(
+  options: readonly DressOption[],
+  value: string,
+): string {
+  return options.find((option) => option.value === value)?.label ?? value;
+}
 
-export const categoryLabels = {
-  wedding: "Весільна",
-  evening: "Вечірня",
-  cocktail: "Коктейльна",
-  holiday: "Святкова",
-  graduation: "Випускна",
-  kids: "Дитяча",
-} as const;
+export function formatLabels(
+  options: readonly DressOption[],
+  values: readonly string[],
+): string {
+  return values.map((value) => getOptionLabel(options, value)).join(", ");
+}
+
+const normalizeText = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/['`ʼ’]/g, "");
+
+// Без останньої голосної «мереживо» знаходиться і за словом «мереживна»
+const getStem = (word: string) => word.replace(/[аеиіоуюяєї]$/, "");
+
+export function findOptionValues(
+  options: readonly DressOption[],
+  query: string,
+): string[] {
+  const search = normalizeText(query);
+
+  if (!search) {
+    return [];
+  }
+
+  return options
+    .filter((option) => {
+      const label = normalizeText(option.label);
+
+      return label.includes(search) || search.startsWith(getStem(label));
+    })
+    .map((option) => option.value);
+}

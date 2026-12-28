@@ -1,7 +1,8 @@
 "use client";
 
 import AppointmentModal from "@/components/AppointmentModal/AppointmentModal";
-import { categoryLabels, styleLabels } from "@/lib/utils/dress";
+import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { formatLabels } from "@/lib/utils/dress";
 import { Dress } from "@/types/dress";
 import css from "./ProductDetails.module.css";
 import SizeSelector from "@/components/SizeSelector/SizeSelector";
@@ -82,19 +83,13 @@ export default function ProductDetails({ dress }: Props) {
         <div className={css.specItem}>
           <span>Категорія</span>
 
-          <strong>
-            {dress.category
-              .map((category) => categoryLabels[category])
-              .join(", ")}
-          </strong>
+          <strong>{formatLabels(dressCategories, dress.category)}</strong>
         </div>
 
         <div className={css.specItem}>
           <span>Фасон</span>
 
-          <strong>
-            {dress.style.map((style) => styleLabels[style]).join(", ")}
-          </strong>
+          <strong>{formatLabels(dressStyles, dress.style)}</strong>
         </div>
 
         <div className={css.specItem}>
@@ -106,7 +101,7 @@ export default function ProductDetails({ dress }: Props) {
         <div className={css.specItem}>
           <span>Матеріал</span>
 
-          <strong>{dress.fabric.join(", ")}</strong>
+          <strong>{formatLabels(dressFabrics, dress.fabric)}</strong>
         </div>
       </div>
 
