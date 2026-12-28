@@ -5,6 +5,13 @@ export type DressCategory = (typeof dressCategories)[number]["value"];
 
 export type DressStyle = (typeof dressStyles)[number]["value"];
 
+export type SizeChartRow = {
+  size: string;
+  bust: string;
+  waist: string;
+  hips: string;
+};
+
 export type DressAvailability = "available" | "order" | "waiting";
 
 export type Dress = {

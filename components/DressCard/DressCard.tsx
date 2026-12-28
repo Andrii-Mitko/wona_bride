@@ -39,6 +39,7 @@ const DressCard = ({ dress, priority = false, activeCategory }: Props) => {
           {displayCategory
             ? getOptionLabel(dressCategories, displayCategory)
             : ""}{" "}
+          сукня
         </p>
 
         <p className={css.price}>{dress.price.toLocaleString("uk-UA")} ₴</p>

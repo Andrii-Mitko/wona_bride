@@ -2,9 +2,11 @@
 
 import AppointmentModal from "@/components/AppointmentModal/AppointmentModal";
 import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { parseDescription } from "@/lib/utils/description";
 import { formatLabels } from "@/lib/utils/dress";
 import { Dress } from "@/types/dress";
 import css from "./ProductDetails.module.css";
+import SizeChart from "@/components/SizeChart/SizeChart";
 import SizeSelector from "@/components/SizeSelector/SizeSelector";
 import { useEffect, useState } from "react";
 import { useCartStore } from "@/store/cartStore";
@@ -22,6 +24,8 @@ export default function ProductDetails({ dress }: Props) {
   const [selectedSize, setSelectedSize] = useState("");
   const [sizeHintId, setSizeHintId] = useState<number | null>(null);
   const addToCart = useCartStore((state) => state.addToCart);
+
+  const { text, sizeChart } = parseDescription(dress.description);
 
   useEffect(() => {
     if (sizeHintId === null) {
@@ -105,9 +109,11 @@ export default function ProductDetails({ dress }: Props) {
         </div>
       </div>
 
-      <p className={css.description}>{dress.description}</p>
+      {text && <p className={css.description}>{text}</p>}
 
       <h2 className={css.subtitle}>Розміри</h2>
+
+      {sizeChart.length > 0 && <SizeChart rows={sizeChart} />}
 
       <SizeSelector sizes={dress.sizes} onSelect={handleSizeSelect} />
 

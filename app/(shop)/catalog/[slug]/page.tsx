@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDressBySlug, getSimilarDresses } from "@/lib/api/dresses";
 import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import { createMetaDescription } from "@/lib/utils/description";
 import { formatLabels } from "@/lib/utils/dress";
 import DressGallery from "@/components/DressGallery/DressGallery";
 import ProductDetails from "@/components/ProductDetails/ProductDetails";
@@ -28,19 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const description = createMetaDescription(dress);
+
   return {
     title: `${dress.name} — весільна сукня WONA Bride`,
 
-    description:
-      `${dress.description} Купити весільну сукню ${dress.name}. ` +
-      `Ціна ${dress.price.toLocaleString("uk-UA")} грн.`,
+    description,
 
     openGraph: {
       title: `${dress.name} — весільна сукня WONA Bride`,
 
-      description: `${dress.description} Ціна ${dress.price.toLocaleString(
-        "uk-UA",
-      )} грн.`,
+      description,
 
       images: [
         {
