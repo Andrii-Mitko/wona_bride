@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useCartStore } from "@/store/cartStore";
@@ -9,6 +9,7 @@ import { orderSchema, type OrderFormData } from "@/lib/validation/order";
 import { useRouter } from "next/navigation";
 import { useSyncCart } from "@/hooks/useSyncCart";
 import HoneypotField from "@/components/HoneypotField/HoneypotField";
+import PhoneHint from "@/components/PhoneHint/PhoneHint";
 import { getHoneypotValue } from "@/lib/honeypot";
 import css from "./checkout.module.css";
 
@@ -22,12 +23,15 @@ export default function CheckoutPage() {
   const total = items.reduce((sum, item) => sum + item.dress.price, 0);
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
   });
+
+  const phone = useWatch({ control, name: "phone" });
 
   const [idempotencyKey] = useState<string | undefined>(() =>
     crypto.randomUUID?.(),
@@ -99,9 +103,10 @@ export default function CheckoutPage() {
 
           {errors.name && <p className={css.error}>{errors.name.message}</p>}
 
-          <input type="tel" placeholder="Телефон" {...register("phone")} />
-
-          {errors.phone && <p className={css.error}>{errors.phone.message}</p>}
+          <div>
+            <input type="tel" placeholder="Телефон" {...register("phone")} />
+            <PhoneHint phone={phone} error={errors.phone?.message} />
+          </div>
 
           <input type="email" placeholder="Email" {...register("email")} />
 

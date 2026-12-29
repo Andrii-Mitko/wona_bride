@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
-
+import dynamic from "next/dynamic";
 import Modal from "@/components/Modal/Modal";
-import AppointmentForm from "@/components/AppointmentForm/AppointmentForm";
+import Spinner from "@/components/Spinner/Spinner";
 
 import css from "./AppointmentModal.module.css";
+
+// Форма завантажується лише після натискання кнопки.
+const AppointmentForm = dynamic(
+  () => import("@/components/AppointmentForm/AppointmentForm"),
+  { ssr: false, loading: () => <Spinner /> },
+);
 
 type Props = {
   dressName?: string;

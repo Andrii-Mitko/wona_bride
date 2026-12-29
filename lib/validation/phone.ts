@@ -1,21 +1,96 @@
+import {
+  AsYouType,
+  parsePhoneNumberFromString,
+  type CountryCode,
+  type PhoneNumber,
+} from "libphonenumber-js";
 import { z } from "zod";
 
-/**
- * Приводить український номер до вигляду +380XXXXXXXXX.
- * Якщо номер не розпізнано, повертає його без пробілів, дужок і дефісів.
- */
-export function normalizePhone(value: string): string {
-  // Літери залишаємо, щоб номер із ними не пройшов перевірку.
-  const compact = value.replace(/[^\p{L}\d+]/gu, "");
+const DEFAULT_COUNTRY: CountryCode = "UA";
+const BLOCKED_COUNTRY: CountryCode = "RU";
 
-  // 096…, 8096…, 38096…, +38096…, +380096…
-  return compact.replace(/^(?:\+?380?|8)?0(?=[3-9]\d{8}$)/, "+380");
+const UKRAINIAN_NUMBER_LENGTH = 9;
+
+export const BLOCKED_PHONE_MESSAGE =
+  "Від фашистських організацій номери не приймаються";
+
+// \u00a0 — нерозривний пробіл, щоб номер не переносився на два рядки.
+const INVALID_PHONE_MESSAGE =
+  "Перевірте номер. Для України: 096\u00a0123\u00a045\u00a067, для інших країн: +48\u00a0512\u00a0345\u00a0678";
+
+/** Прибирає роздільники й приводить звичні способи набору до вигляду з плюсом. */
+function toInternational(value: string): string {
+  return (
+    value
+      // Літери залишаємо, щоб номер із ними не пройшов перевірку.
+      .replace(/[^\p{L}\d+]/gu, "")
+      // 0048… → +48…
+      .replace(/^00/, "+")
+      // 8 096… → +380 96…
+      .replace(/^80(?=[3-9]\d{8}$)/, "+380")
+      // 8 9XX… та 7 7XX… без плюса → +7…
+      .replace(/^[78](?=[79]\d{9}$)/, "+7")
+  );
+}
+
+function parsePhone(value: string): PhoneNumber | undefined {
+  const phone = parsePhoneNumberFromString(toInternational(value), {
+    defaultCountry: DEFAULT_COUNTRY,
+    extract: false,
+  });
+
+  if (!phone?.isValid()) {
+    return undefined;
+  }
+
+  // Бібліотека приймає українські номери із зайвою цифрою.
+  if (
+    phone.country === DEFAULT_COUNTRY &&
+    phone.nationalNumber.length !== UKRAINIAN_NUMBER_LENGTH
+  ) {
+    return undefined;
+  }
+
+  return phone;
+}
+
+/** Країна номера. Працює і під час введення, коли номер ще неповний. */
+export function getPhoneCountry(value: string): CountryCode | undefined {
+  const phone = toInternational(value);
+
+  if (!/^(?:\+|0|38|80)\d*$/.test(phone)) {
+    return undefined;
+  }
+
+  const formatter = new AsYouType(DEFAULT_COUNTRY);
+
+  formatter.input(phone);
+
+  return formatter.getCountry();
+}
+
+export function isBlockedCountry(country: CountryCode | undefined): boolean {
+  return country === BLOCKED_COUNTRY;
+}
+
+export function getCountryName(country: CountryCode): string {
+  return (
+    new Intl.DisplayNames(["uk"], { type: "region" }).of(country) ?? country
+  );
+}
+
+/** Правильний номер повертає у вигляді +380966715746, інший — без роздільників. */
+export function normalizePhone(value: string): string {
+  return parsePhone(value)?.number ?? toInternational(value);
 }
 
 export const phoneSchema = z
   .string()
   .overwrite(normalizePhone)
-  .regex(
-    /^\+380[3-9]\d{8}$/,
-    "Введіть український номер, наприклад 096 123 45 67",
-  );
+  .superRefine((phone, ctx) => {
+    if (isBlockedCountry(getPhoneCountry(phone))) {
+      ctx.addIssue({ code: "custom", message: BLOCKED_PHONE_MESSAGE });
+    } else if (!parsePhone(phone)) {
+      ctx.addIssue({ code: "custom", message: INVALID_PHONE_MESSAGE });
+    }
+  });

@@ -1,13 +1,14 @@
 "use client";
 
 import type { BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import css from "./AppointmentForm.module.css";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@/components/Spinner/Spinner";
 import HoneypotField from "@/components/HoneypotField/HoneypotField";
+import PhoneHint from "@/components/PhoneHint/PhoneHint";
 import { getHoneypotValue } from "@/lib/honeypot";
 import {
   appointmentSchema,
@@ -45,6 +46,7 @@ export default function AppointmentForm({
   });
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -56,6 +58,8 @@ export default function AppointmentForm({
       privacy: false,
     },
   });
+
+  const phone = useWatch({ control, name: "phone" });
 
   const onSubmit = async (
     data: AppointmentFormData,
@@ -150,9 +154,7 @@ export default function AppointmentForm({
               required: "Вкажіть номер телефону",
             })}
           />
-          {errors.phone && (
-            <p className={css.error}>{String(errors.phone.message)}</p>
-          )}
+          <PhoneHint phone={phone} error={errors.phone?.message} />
         </label>
         <label className={css.label}>
           Дата
