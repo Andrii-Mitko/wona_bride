@@ -69,6 +69,34 @@ describe("phoneSchema: російські номери", () => {
   });
 });
 
+describe("phoneSchema: номери без плюса", () => {
+  it.each([
+    "7 9",
+    "7 916 123 45",
+    "7 916 123 45 67",
+    "7 495 123 45 67",
+    "7 351 123 45 67",
+    "8 9",
+    "8 495 123 45 67",
+    "8 800 555 35 35",
+  ])("відхиляє російський %j", (phone) => {
+    expect(getError(phone)).toBe(BLOCKED_PHONE_MESSAGE);
+  });
+
+  it.each([
+    ["73 123 45 67", "+380731234567"],
+    ["77 123 45 67", "+380771234567"],
+    ["8 073 123 45 67", "+380731234567"],
+    ["7 701 123 45 67", "+77011234567"],
+  ])("приймає %j", (phone, expected) => {
+    expect(phoneSchema.parse(phone)).toBe(expected);
+  });
+
+  it.each(["7", "8", "73"])("не вгадує країну для %j", (phone) => {
+    expect(getPhoneCountry(phone)).toBeUndefined();
+  });
+});
+
 describe("phoneSchema: помилки", () => {
   it.each([
     "",
