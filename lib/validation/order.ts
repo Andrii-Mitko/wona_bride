@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { phoneSchema } from "@/lib/validation/phone";
 
 export const orderSchema = z.object({
   name: z.string().min(2, "Введіть ваше ім'я"),
 
-  phone: z.string().min(10, "Введіть правильний номер телефону"),
+  phone: phoneSchema,
 
   email: z.string().email("Введіть правильний Email"),
 
@@ -13,12 +14,7 @@ export const orderSchema = z.object({
 export type OrderFormData = z.infer<typeof orderSchema>;
 
 export const createOrderSchema = z.object({
-  customer: z.object({
-    name: z.string().min(2, "Введіть ваше ім'я"),
-    phone: z.string().min(10, "Введіть правильний номер телефону"),
-    email: z.string().email("Введіть правильний Email"),
-    comment: z.string().optional(),
-  }),
+  customer: orderSchema,
 
   items: z
     .array(

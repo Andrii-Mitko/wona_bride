@@ -1,12 +1,10 @@
 import { z } from "zod";
+import { phoneSchema } from "@/lib/validation/phone";
 
 export const appointmentSchema = z.object({
   name: z.string().trim().min(2, "Ім'я повинно містити мінімум 2 символи"),
 
-  phone: z
-    .string()
-    .trim()
-    .regex(/^(\+380|380|0)\d{9}$/, "Введіть коректний номер телефону"),
+  phone: phoneSchema,
 
   date: z.string().optional(),
 

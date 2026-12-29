@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import Pagination from "@/components/Pagination/Pagination";
 import { connectDB } from "@/lib/mongodb";
 import Appointment from "@/models/Appointment";
-
-import css from "../admin.module.css";
-
 import AppointmentStatus from "@/components/AppointmentStatus/AppointmentStatus";
+import { escapeRegex } from "@/lib/utils/regex";
+import css from "../admin.module.css";
 
 type AdminSearchParams = {
   search?: string;
@@ -33,25 +32,27 @@ export default async function AdminPage({
 
   const skip = (currentPage - 1) * limit;
 
+  const searchPattern = escapeRegex(search.trim());
+
   const filter = {
     ...(status && { status }),
 
     $or: [
       {
         name: {
-          $regex: search,
+          $regex: searchPattern,
           $options: "i",
         },
       },
       {
         phone: {
-          $regex: search,
+          $regex: searchPattern,
           $options: "i",
         },
       },
       {
         dressName: {
-          $regex: search,
+          $regex: searchPattern,
           $options: "i",
         },
       },
