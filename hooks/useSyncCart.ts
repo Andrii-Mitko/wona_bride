@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { refreshCart } from "@/lib/utils/cart";
 import { useCartStore } from "@/store/cartStore";
-import type { CartItem } from "@/types/cart";
 import type { Dress } from "@/types/dress";
 
 async function fetchFreshDresses(ids: string[]): Promise<Dress[]> {
@@ -22,7 +22,7 @@ async function fetchFreshDresses(ids: string[]): Promise<Dress[]> {
   return (await response.json()) as Dress[];
 }
 
-// Оновлює кошик даними з сервера: актуальні ціни, прибирає недоступні сукні й розміри.
+// Оновлює кошик даними з сервера: актуальні ціни, прибирає недоступні сукні, розміри й кольори.
 export function useSyncCart() {
   const [isSyncing, setIsSyncing] = useState(true);
 
@@ -47,41 +47,13 @@ export function useSyncCart() {
           return;
         }
 
-        const dressesById = new Map(
-          freshDresses.map((dress) => [dress._id, dress]),
+        // Беремо кошик заново: поки йшов запит, покупець міг щось видалити.
+        const { items, notices } = refreshCart(
+          useCartStore.getState().items,
+          freshDresses,
         );
 
-        const nextItems: CartItem[] = [];
-        const notices: string[] = [];
-
-        // Беремо кошик заново: поки йшов запит, покупець міг щось видалити.
-        for (const item of useCartStore.getState().items) {
-          const fresh = dressesById.get(item.dress._id);
-
-          if (!fresh || fresh.availability === "waiting") {
-            notices.push(
-              `Сукню «${item.dress.name}» прибрано з кошика: вона зараз недоступна`,
-            );
-            continue;
-          }
-
-          if (!fresh.sizes.includes(item.selectedSize)) {
-            notices.push(
-              `Сукню «${fresh.name}» прибрано з кошика: розмір ${item.selectedSize} більше недоступний`,
-            );
-            continue;
-          }
-
-          if (fresh.price !== item.dress.price) {
-            notices.push(
-              `Ціна сукні «${fresh.name}» змінилася: тепер ${fresh.price.toLocaleString("uk-UA")} ₴`,
-            );
-          }
-
-          nextItems.push({ ...item, dress: fresh });
-        }
-
-        useCartStore.getState().setItems(nextItems);
+        useCartStore.getState().setItems(items);
 
         notices.forEach((notice) => toast(notice, { icon: "ℹ️" }));
       } catch (error) {

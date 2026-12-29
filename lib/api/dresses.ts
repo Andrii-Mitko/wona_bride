@@ -2,7 +2,12 @@ import "server-only";
 
 import { connectDB } from "@/lib/mongodb";
 import DressModel from "@/models/DressModel";
-import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressFabrics,
+  dressStyles,
+} from "@/data/options";
 import { findOptionValues } from "@/lib/utils/dress";
 import { escapeRegex } from "@/lib/utils/regex";
 
@@ -40,7 +45,7 @@ function normalizeDress(dress: {
   images: string[];
   category: DressCategory[];
   style: Dress["style"];
-  color: string;
+  colors?: string[];
   fabric: string[];
   sizeType: Dress["sizeType"];
   sizes: string[];
@@ -64,7 +69,7 @@ function normalizeDress(dress: {
     images: dress.images,
     category: dress.category,
     style: dress.style,
-    color: dress.color,
+    colors: dress.colors ?? [],
     fabric: dress.fabric,
     sizeType: dress.sizeType,
     sizes: dress.sizes,
@@ -76,11 +81,12 @@ function normalizeDress(dress: {
 const MAX_PAGE = 10_000;
 const MAX_LIMIT = 50;
 const MAX_QUERY_LENGTH = 100;
-const SEARCH_FIELDS = ["name", "article", "style", "fabric", "color"];
+const SEARCH_FIELDS = ["name", "article", "style", "fabric"];
 const SEARCH_OPTIONS = {
   category: dressCategories,
   style: dressStyles,
   fabric: dressFabrics,
+  colors: dressColors,
 };
 
 function toPositiveInt(

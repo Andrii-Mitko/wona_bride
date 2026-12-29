@@ -5,6 +5,9 @@ import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import DressModel from "@/models/DressModel";
 import { createOrderSchema } from "@/lib/validation/order";
+import { dressColors } from "@/data/options";
+import { getItemColor, isColorAvailable } from "@/lib/utils/cart";
+import { getOptionLabel } from "@/lib/utils/dress";
 import {
   RATE_LIMITS,
   getClientIp,
@@ -18,6 +21,7 @@ type DressForOrder = {
   name: string;
   price: number;
   sizes: string[];
+  colors?: string[];
   availability: "available" | "order" | "waiting";
 };
 
@@ -25,6 +29,7 @@ type VerifiedItem = {
   dressId: string;
   name: string;
   size: string;
+  color: string;
   price: number;
 };
 
@@ -91,7 +96,7 @@ export async function POST(request: Request) {
     const uniqueIds = [...new Set(items.map((item) => item.dressId))];
 
     const dresses = await DressModel.find({ _id: { $in: uniqueIds } })
-      .select("name price sizes availability")
+      .select("name price sizes colors availability")
       .lean<DressForOrder[]>();
 
     const dressesById = new Map(
@@ -119,10 +124,23 @@ export async function POST(request: Request) {
         );
       }
 
+      const colors = dress.colors ?? [];
+      const color = getItemColor(colors, item.color);
+      const colorLabel = getOptionLabel(dressColors, color);
+
+      if (!isColorAvailable(colors, color)) {
+        return badRequest(
+          color
+            ? `Колір «${colorLabel}» недоступний для сукні «${dress.name}»`
+            : `Оберіть колір сукні «${dress.name}»`,
+        );
+      }
+
       verifiedItems.push({
         dressId: item.dressId,
         name: dress.name,
         size: item.size,
+        color: colorLabel,
         price: dress.price,
       });
     }
@@ -154,6 +172,7 @@ export async function POST(request: Request) {
         (item) =>
           `👗 ${item.name}
 📏 Розмір: ${item.size}
+🎨 Колір: ${item.color || "уточнити"}
 💰 ${item.price} ₴`,
       )
       .join("\n\n");

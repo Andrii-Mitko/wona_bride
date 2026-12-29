@@ -50,6 +50,7 @@ export default function CheckoutPage() {
         dressId: item.dress._id,
         name: item.dress.name,
         size: item.selectedSize,
+        color: item.selectedColor,
         price: item.dress.price,
       })),
 

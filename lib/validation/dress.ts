@@ -15,7 +15,7 @@ export const dressSchema = z.object({
 
   description: z.string().optional(),
 
-  color: z.string().min(2, "Колір повинен містити мінімум 2 символи"),
+  colors: z.array(z.string()).min(1, "Оберіть хоча б один колір"),
 
   fabric: z.array(z.string()).min(1, "Оберіть хоча б один матеріал"),
 

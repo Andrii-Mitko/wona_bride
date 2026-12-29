@@ -30,8 +30,8 @@ const normalizeText = (text: string) =>
     .toLowerCase()
     .replace(/['`ʼ’]/g, "");
 
-// Без останньої голосної «мереживо» знаходиться і за словом «мереживна»
-const getStem = (word: string) => word.replace(/[аеиіоуюяєї]$/, "");
+// Без закінчення «мереживо» знаходиться і за словом «мереживна», «чорний» — за «чорна»
+const getStem = (word: string) => word.replace(/(?:[иі]й|[аеиіоуюяєї])$/, "");
 
 export function findOptionValues(
   options: readonly DressOption[],

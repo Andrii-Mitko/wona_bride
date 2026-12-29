@@ -1,11 +1,18 @@
 "use client";
 
 import AppointmentModal from "@/components/AppointmentModal/AppointmentModal";
-import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressFabrics,
+  dressStyles,
+} from "@/data/options";
+import { getItemColor, isColorAvailable } from "@/lib/utils/cart";
 import { parseDescription } from "@/lib/utils/description";
 import { formatLabels } from "@/lib/utils/dress";
 import { Dress } from "@/types/dress";
 import css from "./ProductDetails.module.css";
+import ColorSelector from "@/components/ColorSelector/ColorSelector";
 import SizeChart from "@/components/SizeChart/SizeChart";
 import SizeSelector from "@/components/SizeSelector/SizeSelector";
 import { useEffect, useState } from "react";
@@ -22,33 +29,43 @@ type Props = {
 
 export default function ProductDetails({ dress }: Props) {
   const [selectedSize, setSelectedSize] = useState("");
-  const [sizeHintId, setSizeHintId] = useState<number | null>(null);
+  const [pickedColor, setPickedColor] = useState("");
+  const [hintId, setHintId] = useState<number | null>(null);
   const addToCart = useCartStore((state) => state.addToCart);
 
   const { text, sizeChart } = parseDescription(dress.description);
 
+  const selectedColor = getItemColor(dress.colors, pickedColor);
+
+  const isColorMissing = !isColorAvailable(dress.colors, selectedColor);
+
   useEffect(() => {
-    if (sizeHintId === null) {
+    if (hintId === null) {
       return;
     }
 
-    const timer = setTimeout(() => setSizeHintId(null), 3000);
+    const timer = setTimeout(() => setHintId(null), 3000);
 
     return () => clearTimeout(timer);
-  }, [sizeHintId]);
+  }, [hintId]);
+
+  const handleColorSelect = (color: string) => {
+    setPickedColor(color);
+    setHintId(null);
+  };
 
   const handleSizeSelect = (size: string) => {
     setSelectedSize(size);
-    setSizeHintId(null);
+    setHintId(null);
   };
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
-      setSizeHintId(Date.now());
+    if (isColorMissing || !selectedSize) {
+      setHintId(Date.now());
       return;
     }
 
-    addToCart(dress, selectedSize);
+    addToCart(dress, selectedSize, selectedColor);
 
     toast.success("Сукню додано в кошик 🛒");
   };
@@ -96,11 +113,16 @@ export default function ProductDetails({ dress }: Props) {
           <strong>{formatLabels(dressStyles, dress.style)}</strong>
         </div>
 
-        <div className={css.specItem}>
-          <span>Колір</span>
+        {dress.colors.length <= 1 && (
+          <div className={css.specItem}>
+            <span>Колір</span>
 
-          <strong>{dress.color}</strong>
-        </div>
+            <strong>
+              {formatLabels(dressColors, dress.colors) ||
+                "Уточнюйте у менеджера"}
+            </strong>
+          </div>
+        )}
 
         <div className={css.specItem}>
           <span>Матеріал</span>
@@ -111,6 +133,14 @@ export default function ProductDetails({ dress }: Props) {
 
       {text && <p className={css.description}>{text}</p>}
 
+      {dress.colors.length > 1 && (
+        <ColorSelector
+          colors={dress.colors}
+          selected={selectedColor}
+          onSelect={handleColorSelect}
+        />
+      )}
+
       <h2 className={css.subtitle}>Розміри</h2>
 
       {sizeChart.length > 0 && <SizeChart rows={sizeChart} />}
@@ -119,9 +149,13 @@ export default function ProductDetails({ dress }: Props) {
 
       {dress.availability !== "waiting" && (
         <div className={css.cartAction}>
-          {sizeHintId !== null && (
-            <p key={sizeHintId} className={css.sizeHint} role="alert">
-              Оберіть розмір сукні, який вам підходить
+          {hintId !== null && (
+            <p key={hintId} className={css.sizeHint} role="alert">
+              {isColorMissing
+                ? selectedSize
+                  ? "Оберіть колір сукні"
+                  : "Оберіть колір і розмір сукні"
+                : "Оберіть розмір сукні, який вам підходить"}
             </p>
           )}
 

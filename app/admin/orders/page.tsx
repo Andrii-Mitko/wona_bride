@@ -69,10 +69,12 @@ export default async function OrdersPage({ searchParams }: Props) {
               <strong>Товари:</strong>
 
               {order.items.map((item: (typeof order.items)[number]) => (
-                <div key={`${item.dressId}-${item.size}`}>
+                <div key={`${item.dressId}-${item.size}-${item.color}`}>
                   {item.name}
                   <br />
                   Розмір: {item.size}
+                  <br />
+                  Колір: {item.color || "-"}
                   <br />
                   Кількість: {item.quantity}
                 </div>
@@ -138,10 +140,12 @@ export default async function OrdersPage({ searchParams }: Props) {
 
                   <td>
                     {order.items.map((item: (typeof order.items)[number]) => (
-                      <div key={`${item.dressId}-${item.size}`}>
+                      <div key={`${item.dressId}-${item.size}-${item.color}`}>
                         <strong>{item.name}</strong>
                         <br />
                         Розмір: {item.size}
+                        <br />
+                        Колір: {item.color || "-"}
                         <br />
                         Кількість: {item.quantity}
                       </div>

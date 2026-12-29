@@ -36,7 +36,7 @@ export type Dress = {
 
   style: DressStyle[];
 
-  color: string;
+  colors: string[];
 
   fabric: string[];
 

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressFabrics,
+  dressStyles,
+} from "@/data/options";
 import { findOptionValues, formatLabels, isDressCategory } from "./dress";
 
 describe("formatLabels", () => {
@@ -30,6 +35,12 @@ describe("findOptionValues", () => {
     expect(findOptionValues(dressCategories, "вечірні сукні")).toEqual([
       "evening",
     ]);
+  });
+
+  it("знаходить колір у будь-якій формі", () => {
+    expect(findOptionValues(dressColors, "чорна сукня")).toEqual(["black"]);
+    expect(findOptionValues(dressColors, "шоколадна")).toEqual(["chocolate"]);
+    expect(findOptionValues(dressColors, "бордо")).toEqual(["burgundy"]);
   });
 
   it("не залежить від виду апострофа", () => {

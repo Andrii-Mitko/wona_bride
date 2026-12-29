@@ -18,10 +18,11 @@ const DressSchema = new Schema(
       required: true,
     },
 
-    color: {
-      type: String,
-      required: true,
-    },
+    colors: [
+      {
+        type: String,
+      },
+    ],
 
     fabric: [
       {

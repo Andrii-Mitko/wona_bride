@@ -3,7 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import DressModel from "@/models/DressModel";
-import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressFabrics,
+  dressStyles,
+} from "@/data/options";
 import { formatLabels } from "@/lib/utils/dress";
 import DeleteDressButton from "@/components/DeleteDressButton/DeleteDressButton";
 import css from "./page.module.css";
@@ -65,7 +70,8 @@ export default async function DressPage({ params }: Props) {
           </p>
 
           <p>
-            <strong>Колір:</strong> {dress.color}
+            <strong>Колір:</strong>{" "}
+            {formatLabels(dressColors, dress.colors ?? []) || "-"}
           </p>
 
           <p>

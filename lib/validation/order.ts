@@ -21,6 +21,7 @@ export const createOrderSchema = z.object({
       z.object({
         dressId: z.string().min(1),
         size: z.string().min(1),
+        color: z.string().optional(),
       }),
     )
     .min(1, "Кошик порожній")

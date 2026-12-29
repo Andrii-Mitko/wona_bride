@@ -60,3 +60,69 @@ export const dressFabrics = [
   { value: "leather", label: "Шкіра" },
   { value: "atlas", label: "Атлас" },
 ] as const;
+
+type DressColor = {
+  value: string;
+  label: string;
+  hex: string;
+  // Другий колір для двоколірних суконь і принтів.
+  accent?: string;
+};
+
+export const dressColors: readonly DressColor[] = [
+  { value: "white", label: "Білий", hex: "#ffffff" },
+  { value: "light-milk", label: "Світле молоко", hex: "#fdfaf3" },
+  { value: "milk", label: "Молочний", hex: "#f8f1e4" },
+  { value: "ivory", label: "Айворі", hex: "#f6eed6" },
+  { value: "cream", label: "Кремовий", hex: "#f3e5c8" },
+  { value: "champagne", label: "Шампань", hex: "#ead7b7" },
+  { value: "beige", label: "Бежевий", hex: "#dcc3a5" },
+  { value: "cappuccino", label: "Капучино", hex: "#b1937a" },
+  { value: "chocolate", label: "Шоколад", hex: "#4e3127" },
+  { value: "powder", label: "Пудра", hex: "#e8c9c4" },
+  { value: "dark-powder", label: "Темна пудра", hex: "#c79b96" },
+  { value: "soft-pink", label: "Ніжно-рожевий", hex: "#f9dbe0" },
+  { value: "pink", label: "Рожевий", hex: "#f2b2c0" },
+  { value: "red", label: "Червоний", hex: "#bf1626" },
+  { value: "burgundy", label: "Бордо", hex: "#6a1424" },
+  { value: "pastel-yellow", label: "Пастельно-жовтий", hex: "#fbf0ae" },
+  { value: "lemon", label: "Лимон", hex: "#f8e768" },
+  { value: "yellow", label: "Жовтий", hex: "#f3cf3a" },
+  { value: "gold", label: "Золотий", hex: "#c8a24a" },
+  { value: "silver", label: "Срібний", hex: "#c3c6ca" },
+  { value: "olive", label: "Оливка", hex: "#7a7a40" },
+  { value: "avocado", label: "Авокадо", hex: "#8ea05c" },
+  { value: "mint", label: "М’ятний", hex: "#bfe3d2" },
+  { value: "green", label: "Зелений", hex: "#3c7d4c" },
+  { value: "emerald", label: "Смарагд", hex: "#0f6b52" },
+  { value: "dark-green", label: "Темно-зелений", hex: "#1f4733" },
+  { value: "bottle-green", label: "Пляшковий", hex: "#0c3b2e" },
+  { value: "sky", label: "Блакитний", hex: "#afd0ea" },
+  { value: "dark-sky", label: "Темно-блакитний", hex: "#7ba2c6" },
+  { value: "navy", label: "Темно-синій", hex: "#1d2a4d" },
+  { value: "black", label: "Чорний", hex: "#141414" },
+  {
+    value: "black-white",
+    label: "Чорно-білий",
+    hex: "#141414",
+    accent: "#ffffff",
+  },
+  {
+    value: "powder-white",
+    label: "Пудра з білим",
+    hex: "#e8c9c4",
+    accent: "#ffffff",
+  },
+  {
+    value: "print-yellow",
+    label: "Принт із жовтими квітами",
+    hex: "#ffffff",
+    accent: "#ecc955",
+  },
+  {
+    value: "print-blue",
+    label: "Принт із синіми гілочками",
+    hex: "#ffffff",
+    accent: "#4a5a94",
+  },
+];

@@ -10,7 +10,12 @@ import CheckboxGroup from "@/components/CheckboxGroup/CheckboxGroup";
 import ImageUploader from "@/components/ImageUploader/ImageUploader";
 import css from "./DressForm.module.css";
 import SizeSelectorAdmin from "@/components/SizeSelectorAdmin/SizeSelectorAdmin";
-import { dressCategories, dressStyles, dressFabrics } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressStyles,
+  dressFabrics,
+} from "@/data/options";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import FormError from "@/components/FormError/FormError";
@@ -36,7 +41,7 @@ export default function DressForm({ initialData }: Props) {
       name: initialData?.name ?? "",
       article: initialData?.article ?? "",
       price: initialData?.price ?? 0,
-      color: initialData?.color ?? "",
+      colors: initialData?.colors ?? [],
       description: initialData?.description ?? "",
 
       sizeType: initialData?.sizeType ?? "letter",
@@ -61,6 +66,7 @@ export default function DressForm({ initialData }: Props) {
   const selectedCategories = useWatch({ control, name: "category" }) ?? [];
   const selectedStyles = useWatch({ control, name: "style" }) ?? [];
   const selectedFabrics = useWatch({ control, name: "fabric" }) ?? [];
+  const selectedColors = useWatch({ control, name: "colors" }) ?? [];
 
   const onSubmit = async (data: DressFormData) => {
     try {
@@ -135,19 +141,27 @@ export default function DressForm({ initialData }: Props) {
         <FormError message={errors.price?.message} />
       </div>
 
-      <div className={css.field}>
-        <label>Колір</label>
+      <CheckboxGroup
+        title="Кольори"
+        options={dressColors}
+        selected={selectedColors}
+        onChange={(value) =>
+          setValue("colors", value, {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+        }
+      />
 
-        <input {...register("color")} />
+      <FormError message={errors.colors?.message} />
 
-        <FormError message={errors.color?.message} />
-      </div>
       <CheckboxGroup
         title="Матеріали"
         options={dressFabrics}
         selected={selectedFabrics}
         onChange={(value) =>
           setValue("fabric", value, {
+            shouldDirty: true,
             shouldValidate: true,
           })
         }
@@ -161,6 +175,7 @@ export default function DressForm({ initialData }: Props) {
         selected={selectedCategories}
         onChange={(value) =>
           setValue("category", value, {
+            shouldDirty: true,
             shouldValidate: true,
           })
         }
@@ -173,6 +188,7 @@ export default function DressForm({ initialData }: Props) {
         selected={selectedStyles}
         onChange={(value) =>
           setValue("style", value, {
+            shouldDirty: true,
             shouldValidate: true,
           })
         }
@@ -184,6 +200,7 @@ export default function DressForm({ initialData }: Props) {
         images={selectedImages}
         onChange={(value) =>
           setValue("images", value, {
+            shouldDirty: true,
             shouldValidate: true,
           })
         }
@@ -210,6 +227,7 @@ export default function DressForm({ initialData }: Props) {
         selectedSizes={selectedSizes}
         onChange={(sizes) =>
           setValue("sizes", sizes, {
+            shouldDirty: true,
             shouldValidate: true,
           })
         }

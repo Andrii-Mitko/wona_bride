@@ -13,7 +13,7 @@ const mockDress = (id: string): Dress =>
     images: [],
     category: [],
     style: [],
-    color: "white",
+    colors: ["white"],
     fabric: [],
     sizeType: "letter",
     sizes: [],

@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { getDressBySlug, getSimilarDresses } from "@/lib/api/dresses";
-import { dressCategories, dressFabrics, dressStyles } from "@/data/options";
+import {
+  dressCategories,
+  dressColors,
+  dressFabrics,
+  dressStyles,
+} from "@/data/options";
 import { createMetaDescription } from "@/lib/utils/description";
 import { formatLabels } from "@/lib/utils/dress";
 import DressGallery from "@/components/DressGallery/DressGallery";
@@ -86,7 +91,7 @@ export default async function DressPage({ params }: Props) {
       {
         "@type": "PropertyValue",
         name: "Колір",
-        value: dress.color,
+        value: formatLabels(dressColors, dress.colors),
       },
       {
         "@type": "PropertyValue",

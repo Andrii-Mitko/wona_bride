@@ -8,9 +8,9 @@ import { Dress } from "@/types/dress";
 type CartStore = {
   items: CartItem[];
 
-  addToCart: (dress: Dress, size: string) => void;
+  addToCart: (dress: Dress, size: string, color: string) => void;
 
-  removeFromCart: (id: string, size: string) => void;
+  removeFromCart: (id: string, size: string, color: string) => void;
 
   clearCart: () => void;
 
@@ -22,11 +22,13 @@ export const useCartStore = create<CartStore>()(
     (set) => ({
       items: [],
 
-      addToCart: (dress, size) =>
+      addToCart: (dress, size, color) =>
         set((state) => {
           const exists = state.items.some(
             (item) =>
-              item.dress._id === dress._id && item.selectedSize === size,
+              item.dress._id === dress._id &&
+              item.selectedSize === size &&
+              item.selectedColor === color,
           );
 
           if (exists) {
@@ -39,16 +41,22 @@ export const useCartStore = create<CartStore>()(
               {
                 dress,
                 selectedSize: size,
+                selectedColor: color,
                 quantity: 1,
               },
             ],
           };
         }),
 
-      removeFromCart: (id, size) =>
+      removeFromCart: (id, size, color) =>
         set((state) => ({
           items: state.items.filter(
-            (item) => !(item.dress._id === id && item.selectedSize === size),
+            (item) =>
+              !(
+                item.dress._id === id &&
+                item.selectedSize === size &&
+                item.selectedColor === color
+              ),
           ),
         })),
 

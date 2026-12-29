@@ -40,6 +40,10 @@ const OrderSchema = new Schema(
           required: true,
         },
 
+        color: {
+          type: String,
+        },
+
         price: {
           type: Number,
           required: true,

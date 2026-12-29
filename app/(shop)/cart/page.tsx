@@ -7,6 +7,8 @@ import { useCartStore } from "@/store/cartStore";
 import css from "./cart.module.css";
 import { useTransition } from "react";
 import Spinner from "@/components/Spinner/Spinner";
+import { dressColors } from "@/data/options";
+import { getOptionLabel } from "@/lib/utils/dress";
 
 export default function CartPage() {
   const router = useRouter();
@@ -49,7 +51,7 @@ export default function CartPage() {
         <div className={css.list}>
           {items.map((item) => (
             <article
-              key={`${item.dress._id}-${item.selectedSize}`}
+              key={`${item.dress._id}-${item.selectedSize}-${item.selectedColor}`}
               className={css.item}
             >
               <div className={css.imageWrapper}>
@@ -66,12 +68,22 @@ export default function CartPage() {
 
                 <p>Розмір: {item.selectedSize}</p>
 
+                {item.selectedColor && (
+                  <p>
+                    Колір: {getOptionLabel(dressColors, item.selectedColor)}
+                  </p>
+                )}
+
                 <p>{item.dress.price.toLocaleString("uk-UA")} ₴</p>
 
                 <button
                   className={css.remove}
                   onClick={() =>
-                    removeFromCart(item.dress._id, item.selectedSize)
+                    removeFromCart(
+                      item.dress._id,
+                      item.selectedSize,
+                      item.selectedColor,
+                    )
                   }
                 >
                   Видалити
