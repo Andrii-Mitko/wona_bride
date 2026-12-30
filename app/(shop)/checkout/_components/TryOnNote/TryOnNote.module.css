@@ -1,0 +1,50 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 14px 16px;
+
+  border-radius: 12px;
+
+  background-color: #f6efe9;
+
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.allowed,
+.forbidden {
+  position: relative;
+
+  padding-left: 22px;
+}
+
+.allowed::before,
+.forbidden::before {
+  position: absolute;
+  left: 0;
+
+  font-weight: 700;
+}
+
+.allowed::before {
+  content: "✓";
+  color: #2e7d32;
+}
+
+.forbidden::before {
+  content: "✕";
+  color: #b00020;
+}

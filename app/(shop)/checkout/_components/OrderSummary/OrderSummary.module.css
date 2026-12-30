@@ -1,0 +1,41 @@
+.wrapper {
+  margin-top: 8px;
+  padding: 18px;
+
+  border: 1px solid #e8dfd7;
+  border-radius: 16px;
+
+  background-color: white;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.value {
+  margin: 0;
+
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.payments {
+  margin-top: 14px;
+  padding-top: 14px;
+
+  border-top: 1px dashed #d9c9bd;
+
+  color: #6b0609;
+}

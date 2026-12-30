@@ -1,4 +1,8 @@
-import { DELIVERY_TIME, novaPoshtaPrices } from "@/data/delivery";
+import {
+  DELIVERY_TIME,
+  MIN_PREPAYMENT,
+  novaPoshtaPrices,
+} from "@/data/delivery";
 import css from "./ProductTrust.module.css";
 
 export default function ProductTrust() {
@@ -16,6 +20,17 @@ export default function ProductTrust() {
       </div>
 
       <div className={css.item}>
+        <span>👗</span>
+        <div>
+          <strong>Примірка</strong>
+          <p>
+            У салоні приміряєте будь-яку сукню, у відділенні Нової пошти всі,
+            крім білих
+          </p>
+        </div>
+      </div>
+
+      <div className={css.item}>
         <span>↩️</span>
         <div>
           <strong>Обмін та повернення</strong>
@@ -27,7 +42,10 @@ export default function ProductTrust() {
         <span>💳</span>
         <div>
           <strong>Оплата</strong>
-          <p>Післяплата, повна або часткова передоплата</p>
+          <p>
+            Повна передоплата або післяплата з передоплатою від {MIN_PREPAYMENT}{" "}
+            ₴
+          </p>
         </div>
       </div>
 

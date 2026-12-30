@@ -14,10 +14,10 @@ import RadioGroup from "@/components/RadioGroup/RadioGroup";
 import {
   addressLabels,
   deliveryMethods,
-  novaPoshtaPrices,
   paymentMethods,
 } from "@/data/delivery";
-import { getCodFee } from "@/lib/utils/order";
+import OrderSummary from "@/app/(shop)/checkout/_components/OrderSummary/OrderSummary";
+import TryOnNote from "@/app/(shop)/checkout/_components/TryOnNote/TryOnNote";
 import { getHoneypotValue } from "@/lib/honeypot";
 import css from "./checkout.module.css";
 
@@ -129,10 +129,6 @@ export default function CheckoutPage() {
             error={errors.delivery?.message}
           />
 
-          {delivery === "pickup" && (
-            <p className={css.note}>Оплата в салоні під час отримання.</p>
-          )}
-
           {delivery && delivery !== "pickup" && (
             <>
               <input
@@ -162,12 +158,19 @@ export default function CheckoutPage() {
                 Відправляємо в день підтвердження замовлення або наступного дня.
               </p>
 
+              <TryOnNote items={items} isBranch={delivery === "branch"} />
+
               <RadioGroup
                 title="Оплата"
                 options={paymentMethods}
                 registration={register("payment")}
                 error={errors.payment?.message}
               />
+
+              <p className={css.note}>
+                Реквізити для передоплати надішле менеджер після підтвердження
+                замовлення.
+              </p>
             </>
           )}
 
@@ -176,18 +179,7 @@ export default function CheckoutPage() {
             {...register("comment")}
           />
 
-          <div className={css.summary}>
-            Сума замовлення:
-            <strong> {total.toLocaleString("uk-UA")} ₴</strong>
-            {delivery && delivery !== "pickup" && (
-              <p className={css.note}>
-                Доставка від {novaPoshtaPrices[delivery]} ₴ за тарифами Нової
-                пошти, оплачуєте її під час отримання.
-                {payment === "cod" &&
-                  ` Комісія за післяплату: до ${getCodFee(total).toLocaleString("uk-UA")} ₴.`}
-              </p>
-            )}
-          </div>
+          <OrderSummary total={total} delivery={delivery} payment={payment} />
 
           <button
             type="submit"

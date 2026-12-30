@@ -7,6 +7,9 @@ export const novaPoshtaPrices = {
 
 export const DELIVERY_TIME = "1–3 дні";
 
+// Без неї не відправляємо з післяплатою, ₴
+export const MIN_PREPAYMENT = 300;
+
 export const COD_FEE_PERCENT = 2;
 export const COD_FEE_FIXED = 20;
 
@@ -39,21 +42,17 @@ export const addressLabels = {
   courier: "Вулиця, будинок, квартира",
 };
 
+// \u00a0 — нерозривний пробіл, щоб ₴ не переносився окремо від суми.
 export const paymentMethods = [
   {
     value: "cod",
-    label: "Післяплата",
-    note: `Платите під час отримання, плюс комісія Нової пошти ${COD_FEE_PERCENT}% + ${COD_FEE_FIXED} ₴`,
+    label: `Післяплата з передоплатою від ${MIN_PREPAYMENT}\u00a0₴`,
+    note: `Решту платите під час отримання, плюс комісія Нової пошти ${COD_FEE_PERCENT}%\u00a0+\u00a0${COD_FEE_FIXED}\u00a0₴`,
   },
   {
     value: "prepaid",
     label: "Повна передоплата",
-    note: "Реквізити надішле менеджер після підтвердження замовлення",
-  },
-  {
-    value: "partial",
-    label: "Часткова передоплата",
-    note: "Суму повідомить менеджер, решту платите під час отримання",
+    note: "Під час отримання платите лише за доставку",
   },
 ] as const;
 

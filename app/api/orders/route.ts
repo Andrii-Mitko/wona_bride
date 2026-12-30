@@ -9,6 +9,7 @@ import { dressColors } from "@/data/options";
 import { getItemColor, isColorAvailable } from "@/lib/utils/cart";
 import { getOptionLabel } from "@/lib/utils/dress";
 import {
+  canTryOn,
   formatDelivery,
   formatPayment,
   getOrderDelivery,
@@ -35,6 +36,7 @@ type VerifiedItem = {
   name: string;
   size: string;
   color: string;
+  canTryOn: boolean;
   price: number;
 };
 
@@ -147,6 +149,7 @@ export async function POST(request: Request) {
         name: dress.name,
         size: item.size,
         color: colorLabel,
+        canTryOn: canTryOn(color),
         price: dress.price,
       });
     }
@@ -175,13 +178,15 @@ export async function POST(request: Request) {
       throw error;
     }
 
+    const isBranch = delivery.method === "branch";
+
     const itemsText = verifiedItems
       .map(
         (item) =>
           `👗 ${item.name}
 📏 Розмір: ${item.size}
 🎨 Колір: ${item.color || "уточнити"}
-💰 ${item.price} ₴`,
+💰 ${item.price} ₴${isBranch ? `\n🪞 Примірка на пошті: ${item.canTryOn ? "так" : "ні"}` : ""}`,
       )
       .join("\n\n");
 
