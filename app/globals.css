@@ -1,9 +1,4 @@
 :root {
-  /* fonts */
-  --font-family: var(--font-raleway), sans-serif;
-  --font-primary: var(--font-manrope), sans-serif;
-  --font-display: var(--font-cormorant), "Georgia", serif;
-
   /* base */
   --font-base: 16px;
   --text-main: #1f1f1f;
@@ -58,8 +53,6 @@
 }
 
 body {
-  font-family: var(--font-family);
-
   font-size: var(--font-base);
 
   color: var(--text-main);
@@ -104,8 +97,9 @@ p {
 
 h1,
 h2,
-h3 {
-  font-family: var(--font-display);
+h3,
+legend {
+  font-family: var(--font-heading);
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -133,6 +127,7 @@ ul {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }

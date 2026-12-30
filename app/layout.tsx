@@ -3,30 +3,25 @@ import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Raleway, Cormorant_Garamond, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { newYearThemeScript } from "@/lib/utils/season";
 import "./globals.css";
 
-const raleway = Raleway({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-raleway",
+const montserrat = localFont({
+  src: "./fonts/Montserrat-Variable.woff2",
+  weight: "400 700",
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
+const zakon = localFont({
+  src: "./fonts/Zakon-Bold.woff2",
+  weight: "700",
+  variable: "--font-heading",
   display: "swap",
-});
-
-const manrope = Manrope({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
-  display: "swap",
+  fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
@@ -191,15 +186,13 @@ export default function RootLayout({
   return (
     <html
       lang="uk"
-      className={`${raleway.variable} ${cormorant.variable} ${manrope.variable}`}
+      className={`${montserrat.className} ${zakon.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: newYearThemeScript }} />
       </head>
-      <body
-        className={`${raleway.variable} ${cormorant.variable} ${manrope.variable}`}
-      >
+      <body>
         <TanStackProvider>
           <ScrollToTop />
           <Toaster

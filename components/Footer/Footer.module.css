@@ -47,7 +47,6 @@
 
 .footer__nav-link {
   display: inline-block;
-  font-family: var(--font-family);
   font-weight: 400;
   font-size: 16px;
   line-height: 1.6;
@@ -100,7 +99,6 @@
 
 .footer__copy-mobi,
 .footer__copy-desk {
-  font-family: var(--font-family);
   font-weight: 400;
   font-size: 14px;
   line-height: 1.6;

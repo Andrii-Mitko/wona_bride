@@ -82,7 +82,8 @@ export default function SearchBar() {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Пошук суконь..."
+          placeholder="Пошук..."
+          aria-label="Пошук суконь"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className={css.input}
