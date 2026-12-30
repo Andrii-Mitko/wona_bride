@@ -4,6 +4,7 @@ import OrderStatus from "@/components/OrderStatus/OrderStatus";
 import css from "../admin.module.css";
 import Pagination from "@/components/Pagination/Pagination";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { formatDelivery, formatPayment } from "@/lib/utils/order";
 import { redirect } from "next/navigation";
 
 type Props = {
@@ -82,6 +83,14 @@ export default async function OrdersPage({ searchParams }: Props) {
             </div>
 
             <p>
+              <strong>Доставка:</strong> {formatDelivery(order.delivery ?? {})}
+            </p>
+
+            <p>
+              <strong>Оплата:</strong> {formatPayment(order.payment)}
+            </p>
+
+            <p>
               <strong>Коментар:</strong> {order.customer.comment || "-"}
             </p>
 
@@ -108,6 +117,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                 <th>Телефон</th>
                 <th>Email</th>
                 <th>Товари</th>
+                <th>Доставка й оплата</th>
                 <th>Коментар</th>
                 <th>Сума</th>
                 <th>Статус</th>
@@ -150,6 +160,12 @@ export default async function OrdersPage({ searchParams }: Props) {
                         Кількість: {item.quantity}
                       </div>
                     ))}
+                  </td>
+
+                  <td>
+                    {formatDelivery(order.delivery ?? {})}
+                    <br />
+                    {formatPayment(order.payment)}
                   </td>
 
                   <td>{order.customer.comment || "-"}</td>

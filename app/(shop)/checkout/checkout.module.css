@@ -52,10 +52,19 @@
   border: none;
   border-radius: 30px;
 
-  background: #975052;
+  background-color: #975052;
   color: white;
 
   cursor: pointer;
+}
+
+.note {
+  font-size: 14px;
+  color: #5f5f5f;
+}
+
+.summary .note {
+  margin-top: 6px;
 }
 
 .error {

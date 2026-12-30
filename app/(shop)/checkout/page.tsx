@@ -10,6 +10,14 @@ import { useRouter } from "next/navigation";
 import { useSyncCart } from "@/hooks/useSyncCart";
 import HoneypotField from "@/components/HoneypotField/HoneypotField";
 import PhoneHint from "@/components/PhoneHint/PhoneHint";
+import RadioGroup from "@/components/RadioGroup/RadioGroup";
+import {
+  addressLabels,
+  deliveryMethods,
+  novaPoshtaPrices,
+  paymentMethods,
+} from "@/data/delivery";
+import { getCodFee } from "@/lib/utils/order";
 import { getHoneypotValue } from "@/lib/honeypot";
 import css from "./checkout.module.css";
 
@@ -26,12 +34,16 @@ export default function CheckoutPage() {
     control,
     register,
     handleSubmit,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderSchema),
   });
 
-  const phone = useWatch({ control, name: "phone" });
+  const [phone, delivery, payment] = useWatch({
+    control,
+    name: ["phone", "delivery", "payment"],
+  });
 
   const [idempotencyKey] = useState<string | undefined>(() =>
     crypto.randomUUID?.(),
@@ -39,12 +51,7 @@ export default function CheckoutPage() {
 
   const onSubmit = async (data: OrderFormData, event?: BaseSyntheticEvent) => {
     const order = {
-      customer: {
-        name: data.name,
-        phone: data.phone,
-        email: data.email,
-        comment: data.comment,
-      },
+      customer: data,
 
       items: items.map((item) => ({
         dressId: item.dress._id,
@@ -113,6 +120,57 @@ export default function CheckoutPage() {
 
           {errors.email && <p className={css.error}>{errors.email.message}</p>}
 
+          <RadioGroup
+            title="Доставка"
+            options={deliveryMethods}
+            registration={register("delivery", {
+              onChange: () => resetField("address", { defaultValue: "" }),
+            })}
+            error={errors.delivery?.message}
+          />
+
+          {delivery === "pickup" && (
+            <p className={css.note}>Оплата в салоні під час отримання.</p>
+          )}
+
+          {delivery && delivery !== "pickup" && (
+            <>
+              <input
+                type="text"
+                placeholder="Місто або село"
+                aria-label="Місто або село"
+                autoComplete="address-level2"
+                {...register("city")}
+              />
+
+              {errors.city && (
+                <p className={css.error}>{errors.city.message}</p>
+              )}
+
+              <input
+                type="text"
+                placeholder={addressLabels[delivery]}
+                aria-label={addressLabels[delivery]}
+                {...register("address")}
+              />
+
+              {errors.address && (
+                <p className={css.error}>{errors.address.message}</p>
+              )}
+
+              <p className={css.note}>
+                Відправляємо в день підтвердження замовлення або наступного дня.
+              </p>
+
+              <RadioGroup
+                title="Оплата"
+                options={paymentMethods}
+                registration={register("payment")}
+                error={errors.payment?.message}
+              />
+            </>
+          )}
+
           <textarea
             placeholder="Коментар до замовлення"
             {...register("comment")}
@@ -121,6 +179,14 @@ export default function CheckoutPage() {
           <div className={css.summary}>
             Сума замовлення:
             <strong> {total.toLocaleString("uk-UA")} ₴</strong>
+            {delivery && delivery !== "pickup" && (
+              <p className={css.note}>
+                Доставка від {novaPoshtaPrices[delivery]} ₴ за тарифами Нової
+                пошти, оплачуєте її під час отримання.
+                {payment === "cod" &&
+                  ` Комісія за післяплату: до ${getCodFee(total).toLocaleString("uk-UA")} ₴.`}
+              </p>
+            )}
           </div>
 
           <button

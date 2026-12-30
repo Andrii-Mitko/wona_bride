@@ -1,3 +1,4 @@
+import { DELIVERY_TIME, novaPoshtaPrices } from "@/data/delivery";
 import css from "./ProductTrust.module.css";
 
 export default function ProductTrust() {
@@ -7,7 +8,10 @@ export default function ProductTrust() {
         <span>🚚</span>
         <div>
           <strong>Доставка</strong>
-          <p>По Україні Новою поштою</p>
+          <p>
+            Новою поштою по Україні: від {novaPoshtaPrices.branch} ₴,{" "}
+            {DELIVERY_TIME}. Або самовивіз із салону в Барі
+          </p>
         </div>
       </div>
 
@@ -23,7 +27,7 @@ export default function ProductTrust() {
         <span>💳</span>
         <div>
           <strong>Оплата</strong>
-          <p>Зручний спосіб оплати</p>
+          <p>Післяплата, повна або часткова передоплата</p>
         </div>
       </div>
 

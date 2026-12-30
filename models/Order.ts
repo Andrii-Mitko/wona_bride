@@ -51,6 +51,24 @@ const OrderSchema = new Schema(
       },
     ],
 
+    delivery: {
+      method: {
+        type: String,
+      },
+
+      city: {
+        type: String,
+      },
+
+      address: {
+        type: String,
+      },
+    },
+
+    payment: {
+      type: String,
+    },
+
     total: {
       type: Number,
       required: true,

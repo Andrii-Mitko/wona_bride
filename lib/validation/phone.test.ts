@@ -149,6 +149,7 @@ describe("номер телефону у формах", () => {
     name: "Олена",
     phone: "096 671 57 46",
     email: "olena@example.com",
+    delivery: "pickup",
   };
 
   const items = [{ dressId: "1", size: "S" }];

@@ -9,6 +9,11 @@ import { dressColors } from "@/data/options";
 import { getItemColor, isColorAvailable } from "@/lib/utils/cart";
 import { getOptionLabel } from "@/lib/utils/dress";
 import {
+  formatDelivery,
+  formatPayment,
+  getOrderDelivery,
+} from "@/lib/utils/order";
+import {
   RATE_LIMITS,
   getClientIp,
   hitRateLimit,
@@ -77,6 +82,7 @@ export async function POST(request: Request) {
     }
 
     const { customer, items, idempotencyKey } = result.data;
+    const { delivery, payment } = getOrderDelivery(customer);
 
     if (items.some((item) => !isValidObjectId(item.dressId))) {
       return badRequest("Некоректний товар у кошику");
@@ -153,6 +159,8 @@ export async function POST(request: Request) {
       order = await Order.create({
         customer,
         items: verifiedItems,
+        delivery,
+        payment,
         total,
         status: "new",
         idempotencyKey,
@@ -188,6 +196,10 @@ ${customer.email}
 ${itemsText}
 💰 Разом:
 ${total} ₴
+🚚 Доставка:
+${formatDelivery(delivery)}
+💳 Оплата:
+${formatPayment(payment)}
 💬 Коментар:
 ${customer.comment || "-"}
 🆕 Статус:

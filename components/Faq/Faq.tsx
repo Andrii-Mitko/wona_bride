@@ -1,5 +1,6 @@
 import RevealOnScroll from "@/components/RevealOnScroll/RevealOnScroll";
 import React from "react";
+import { DELIVERY_TIME, novaPoshtaPrices } from "@/data/delivery";
 import css from "./Faq.module.css";
 
 const faqItems = [
@@ -24,7 +25,7 @@ const faqItems = [
   {
     question: "Які способи оплати доступні?",
     answer:
-      "Умови оплати узгоджуються індивідуально після підтвердження замовлення нашим менеджером.",
+      "Для доставки Новою поштою: післяплата під час отримання, повна або часткова передоплата. Реквізити й суму передоплати надішле менеджер після підтвердження замовлення. Якщо забираєте сукню самі, оплата в салоні.",
   },
 
   {
@@ -35,8 +36,7 @@ const faqItems = [
 
   {
     question: "Чи є доставка?",
-    answer:
-      "Так, ми можемо організувати доставку сукні за погодженням з клієнтом.",
+    answer: `Так, відправляємо Новою поштою по всій Україні: у відділення від ${novaPoshtaPrices.branch} ₴, у поштомат від ${novaPoshtaPrices.locker} ₴ або кур’єром за адресою від ${novaPoshtaPrices.courier} ₴. У дорозі ${DELIVERY_TIME}. Також сукню можна забрати в салоні: м. Бар, вул. Соборна, 23.`,
   },
 
   {
