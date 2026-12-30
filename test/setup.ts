@@ -27,7 +27,7 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 
 Object.defineProperty(globalThis, "window", {
-  value: { localStorage: storageMock },
+  value: Object.assign(new EventTarget(), { localStorage: storageMock }),
   writable: true,
   configurable: true,
 });

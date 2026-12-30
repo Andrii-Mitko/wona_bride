@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { syncWithStorage } from "@/store/syncWithStorage";
 import { CartItem } from "@/types/cart";
 import { Dress } from "@/types/dress";
 
@@ -69,3 +70,5 @@ export const useCartStore = create<CartStore>()(
     },
   ),
 );
+
+syncWithStorage(useCartStore);

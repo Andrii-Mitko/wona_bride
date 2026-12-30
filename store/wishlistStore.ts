@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { syncWithStorage } from "@/store/syncWithStorage";
 import { Dress } from "@/types/dress";
 
 type WishlistStore = {
@@ -65,3 +66,5 @@ export const useWishlistStore = create<WishlistStore>()(
     },
   ),
 );
+
+syncWithStorage(useWishlistStore);
